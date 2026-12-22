@@ -1,0 +1,65 @@
+[
+  {
+    "id": "fb_sample_phonics_01",
+    "cropType": "tulip",
+    "radishType": "pink_radish",
+    "parent": "Mẹ bé Mochi (Bài mẫu)",
+    "childName": "Bé Mochi (Mẫu)",
+    "childAge": "5 tuổi",
+    "schoolName": "BIS · Quận 2",
+    "levels": ["OPW 1", "OPW 2"],
+    "childContext": "5 tuổi · BIS · Quận 2",
+    "quote": "Bài mẫu để xem trước giao diện: Từ lúc học với cô Kayla, con cứ đến chiều là hỏi bao giờ cô tới. Cô kiên nhẫn lắm, không hề tạo áp lực nên ở nhà bé tự đọc bảng chữ ghép âm và khoe với ba mẹ rất hào hứng!",
+    "teacherRatings": {
+      "engagement": 5,
+      "teachingClarity": 5,
+      "progress": 5,
+      "materials": 5
+    },
+    "teacherHighlights": [
+      "Dịu dàng, không áp lực",
+      "Phát âm chuẩn xác",
+      "Giáo cụ trực quan dễ hiểu",
+      "Bé chủ động chờ giờ học"
+    ],
+    "linkedStudentId": "student-fish-sample-mochi",
+    "studyStartDate": "2025-09-10",
+    "studyEndDate": null,
+    "isOngoing": true,
+    "status": "approved",
+    "approvedAt": "2026-12-21T08:15:00.000Z",
+    "verifiedSource": "parent-submitted",
+    "createdAt": "2026-12-21T08:15:00.000Z"
+  },
+  {
+    "id": "fb_sample_raz_02",
+    "cropType": "hydrangea",
+    "radishType": "purple_radish",
+    "parent": "Ba bé Ken (Bài mẫu)",
+    "childName": "Bé Ken (Mẫu)",
+    "childAge": "7 tuổi",
+    "schoolName": "Anne Hill · An Phú",
+    "levels": ["Raz-Kids · Level A", "Raz-Kids · Level B"],
+    "childContext": "7 tuổi · Anne Hill · An Phú",
+    "quote": "Bài mẫu để xem trước giao diện: Giờ Read & Play rất hợp với bé năng động. Cô dẫn dắt qua truyện rồi đóng vai giúp con nhớ từ tự nhiên hơn hẳn, cuối buổi cô còn gửi nhận xét rất chi tiết cho gia đình theo dõi.",
+    "teacherRatings": {
+      "engagement": 5,
+      "teachingClarity": 5,
+      "progress": 4,
+      "materials": 5
+    },
+    "teacherHighlights": [
+      "Linh hoạt theo nhịp của bé",
+      "Báo cáo sau buổi kỹ càng",
+      "Bé chủ động chờ giờ học"
+    ],
+    "linkedStudentId": "student-fish-sample-ken",
+    "studyStartDate": "2026-03-01",
+    "studyEndDate": null,
+    "isOngoing": true,
+    "status": "approved",
+    "approvedAt": "2026-12-21T08:20:00.000Z",
+    "verifiedSource": "parent-submitted",
+    "createdAt": "2026-12-21T08:20:00.000Z"
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "student-fish-sample-mochi",
+    "studentName": "Bé Mochi (Mẫu)",
+    "age": "5",
+    "schoolName": "BIS · Quận 2",
+    "program": "oxford-phonics",
+    "currentLevel": "OPW 1 → OPW 2",
+    "stageName": "Giai đoạn 1: Nhận diện 26 âm chữ cái & ghép vần CVC",
+    "stageIndex": 1,
+    "totalStages": 3,
+    "targetCompletion": "Hoàn thành GĐ 1: Tháng 06/2026 · Dự kiến xong OPW 5: Năm 2027",
+    "studyPeriod": "09/2025 – Hiện tại",
+    "fishSpecies": "clownfish",
+    "experienceHighlight": "Mochi rất thích các trò chơi tìm thẻ chữ nhám và tự tay ghép vần những từ CVC đầu tiên. Hiện bé đang hoàn thiện nhóm nguyên âm ngắn (Short Vowels) của OPW 2.",
+    "kaylaNote": "Đây là mẫu ghi chú học viên để bạn xem trước giao diện. Mochi phát âm âm cuối rất rõ ràng và luôn nở nụ cười mỗi đầu buổi học!",
+    "linkedFeedbackId": "fb_sample_phonics_01",
+    "createdAt": "2026-12-21T08:05:00.000Z"
+  },
+  {
+    "id": "student-fish-sample-ken",
+    "studentName": "Bé Ken (Mẫu)",
+    "age": "7",
+    "schoolName": "Anne Hill · An Phú",
+    "program": "read-and-play",
+    "currentLevel": "Raz-Kids · Level A → B",
+    "stageName": "Giai đoạn 2: Đọc hiểu truyện ngắn & kể lại câu hoàn chỉnh",
+    "stageIndex": 2,
+    "totalStages": 3,
+    "targetCompletion": "Hoàn thành GĐ 2: Tháng 08/2026 · Dự kiến lên Level D–E: Năm 2027",
+    "studyPeriod": "03/2026 – Hiện tại",
+    "fishSpecies": "koi",
+    "experienceHighlight": "Ken hào hứng đóng vai nhân vật sau mỗi cuốn truyện Raz-Kids và hay kể lại tình tiết bằng câu ngắn. Bé đang tập đặt câu hỏi Who/What/Where tự nhiên hơn.",
+    "kaylaNote": "Đây là mẫu ghi chú học viên để bạn xem trước giao diện. Ken đã đọc trọn vẹn Level A–B một cách tự tin và yêu thích giờ Read & Play.",
+    "linkedFeedbackId": "fb_sample_raz_02",
+    "createdAt": "2026-12-21T08:10:00.000Z"
+  }
+]

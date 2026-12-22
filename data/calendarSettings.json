@@ -1,0 +1,26 @@
+{
+  "settings": {
+    "selectedCalendarIds": [
+      "primary"
+    ],
+    "targetBookingCalendarId": "primary",
+    "startHour": 6,
+    "endHour": 23,
+    "unavailableDays": [
+      "sat"
+    ],
+    "allowedDurations": [
+      45,
+      60,
+      90,
+      120
+    ],
+    "treatTentativeAsBusy": true,
+    "minNoticeHours": 0,
+    "maxAdvanceDays": 35
+  },
+  "wasConnectedBefore": false,
+  "hasCustomizedCalendars": false,
+  "lastSyncedAt": "2026-12-22T14:04:57.634Z",
+  "lastSyncError": null
+}

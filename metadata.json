@@ -1,0 +1,6 @@
+{
+  "name": "Kayla Phonics | English Learning Island",
+  "description": "Website giới thiệu gia sư tiếng Anh Kayla Thư Nguyễn và dịch vụ dạy Phonics CVC, Montessori song ngữ, gia sư 1:1 cho trẻ em.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

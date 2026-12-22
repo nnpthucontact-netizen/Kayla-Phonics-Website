@@ -1,0 +1,328 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans SC', system-ui, sans-serif;
+    color: #3E4C3B;
+    background-color: #FCF9F0;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Outfit', 'Plus Jakarta Sans', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans SC', system-ui, sans-serif;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@keyframes gentleBob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes gentleSway {
+  0%, 100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(1.5deg);
+  }
+}
+
+@keyframes steamRise {
+  0% {
+    transform: translateY(0px) scale(0.92);
+    opacity: 0.22;
+  }
+  50% {
+    transform: translateY(-5px) scale(1.04);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(-10px) scale(1.08);
+    opacity: 0;
+  }
+}
+
+@keyframes butterflyFlutter {
+  0%, 100% {
+    transform: translate(0px, 0px);
+  }
+  25% {
+    transform: translate(6px, -4px);
+  }
+  50% {
+    transform: translate(11px, 1px);
+  }
+  75% {
+    transform: translate(4px, 4px);
+  }
+}
+
+.animate-gentle-bob {
+  animation: gentleBob 6.5s ease-in-out infinite;
+}
+
+.animate-gentle-sway {
+  animation: gentleSway 7s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.animate-steam {
+  animation: steamRise 5s ease-in-out infinite;
+}
+
+.animate-butterfly {
+  animation: butterflyFlutter 11s ease-in-out infinite;
+}
+
+@keyframes kpBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes kpModalIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes kpPanelIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes kpPopoverIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.kp-motion-backdrop {
+  animation: kpBackdropIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.kp-motion-modal {
+  animation: kpModalIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, transform;
+}
+
+.kp-motion-panel {
+  animation: kpPanelIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, transform;
+}
+
+.kp-motion-popover {
+  animation: kpPopoverIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top right;
+}
+
+.kp-pressable {
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 200ms ease;
+}
+
+.kp-pressable:not(:disabled):hover {
+  transform: translate3d(0, -1px, 0) scale(1.015);
+}
+
+.kp-pressable:not(:disabled):active {
+  transform: translate3d(0, 0, 0) scale(0.975);
+}
+
+.kp-card-lift {
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
+}
+
+.kp-card-lift:hover {
+  transform: translate3d(0, -2px, 0) scale(1.01);
+}
+
+.kp-card-lift:active {
+  transform: translate3d(0, 0, 0) scale(0.985);
+}
+
+/* Cozy 2D Game Café Character & Pond Animations */
+@keyframes kpCharBreathe {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) scaleY(1.018);
+  }
+}
+
+@keyframes kpCharFloatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-0.6deg);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0) rotate(0.6deg);
+  }
+}
+
+@keyframes kpSunlightMote {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate3d(12px, -18px, 0);
+    opacity: 0.78;
+  }
+}
+
+@keyframes kpLampPulse {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.62;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes kpDialoguePop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes kpPortraitHeroIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-18px, 24px, 0) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes kpSpeechBounce {
+  0%, 100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  50% {
+    transform: translate3d(-50%, -4px, 0);
+  }
+}
+
+@keyframes kpFishSwimA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  33% {
+    transform: translate3d(14px, -6px, 0);
+  }
+  66% {
+    transform: translate3d(-10px, 5px, 0);
+  }
+}
+
+@keyframes kpFishSwimB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  40% {
+    transform: translate3d(-16px, -5px, 0);
+  }
+  75% {
+    transform: translate3d(10px, 6px, 0);
+  }
+}
+
+.kp-char-breathe {
+  animation: kpCharBreathe 4.2s ease-in-out infinite;
+  transform-origin: bottom center;
+  will-change: transform;
+}
+
+.kp-char-breathe-alt {
+  animation: kpCharFloatSlow 4.8s ease-in-out infinite;
+  animation-delay: -1.6s;
+  transform-origin: bottom center;
+  will-change: transform;
+}
+
+.kp-sunlight-mote {
+  animation: kpSunlightMote 6.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.kp-lamp-glow {
+  animation: kpLampPulse 4.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.kp-dialogue-pop {
+  animation: kpDialoguePop 340ms cubic-bezier(0.18, 1.08, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.kp-portrait-hero-in {
+  animation: kpPortraitHeroIn 400ms cubic-bezier(0.18, 1.08, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.kp-speech-bounce {
+  animation: kpSpeechBounce 2.8s ease-in-out infinite;
+}
+
+.kp-fish-swim-a {
+  animation: kpFishSwimA 7.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.kp-fish-swim-b {
+  animation: kpFishSwimB 8.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+
