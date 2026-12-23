@@ -575,7 +575,7 @@ export interface CafePartnerRecord {
   bio: string;
   linkUrl: string;
   fishColor?: string;
-  drinkType?: 'latte' | 'matcha' | 'strawberry' | 'peach_tea' | 'cocoa' | 'yuzu';
+  drinkType?: 'latte' | 'matcha' | 'strawberry' | 'peach_tea' | 'cocoa' | 'yuzu' | 'genmaicha';
   zaloUrl?: string;
   kakaoUrl?: string;
   createdAt?: string;

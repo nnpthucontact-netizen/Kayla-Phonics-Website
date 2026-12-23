@@ -8,6 +8,8 @@ import {
   Info,
   Lightbulb,
   Mail,
+  Shapes,
+  Store,
 } from 'lucide-react';
 import { LandmarkId, LangCode, TOWN_TRANSLATIONS } from '../data/translations';
 import { STUDENT_POND_UI } from '../data/studentFishConfig';
@@ -29,8 +31,7 @@ const LANDMARK_CARDS: Array<{
   cardClass: string;
   accentClass: string;
   badgeClass: string;
-  topAccent: 'cafe' | 'library' | 'post' | 'garden' | 'reception';
-  positionClass: string;
+  topAccent: 'cafe' | 'library' | 'post' | 'garden' | 'reception' | 'playground' | 'shop-house';
 }> = [
   {
     id: 'house-of-coffee',
@@ -39,7 +40,6 @@ const LANDMARK_CARDS: Array<{
     accentClass: 'bg-[#6F4E37]',
     badgeClass: 'bg-[#5A7844] text-[#FFFDF5] border-[#3F572E]/40',
     topAccent: 'cafe',
-    positionClass: 'md:col-start-1 md:row-start-1',
   },
   {
     id: 'school-of-joy',
@@ -48,7 +48,6 @@ const LANDMARK_CARDS: Array<{
     accentClass: 'bg-[#9E4E43]',
     badgeClass: 'bg-[#8B5A2B] text-[#FFFDF5] border-[#5D3A1A]/40',
     topAccent: 'library',
-    positionClass: 'md:col-start-2 md:row-start-1',
   },
   {
     id: 'post-office',
@@ -57,7 +56,6 @@ const LANDMARK_CARDS: Array<{
     accentClass: 'bg-[#356BA8]',
     badgeClass: 'bg-[#356BA8] text-[#FFFDF5] border-[#214B7A]/40',
     topAccent: 'post',
-    positionClass: 'md:col-start-3 md:row-start-1',
   },
   {
     id: 'garden-of-feedback',
@@ -66,7 +64,6 @@ const LANDMARK_CARDS: Array<{
     accentClass: 'bg-[#4B8242]',
     badgeClass: 'bg-[#4B8242] text-[#FFFDF5] border-[#2F5929]/40',
     topAccent: 'garden',
-    positionClass: 'md:col-start-3 md:row-start-2',
   },
   {
     id: 'receptionist',
@@ -75,11 +72,28 @@ const LANDMARK_CARDS: Array<{
     accentClass: 'bg-[#C48224]',
     badgeClass: 'bg-[#C48224] text-[#FFFDF5] border-[#8A5610]/40',
     topAccent: 'reception',
-    positionClass: 'md:col-start-2 md:row-start-2',
+  },
+  {
+    id: 'shop-house',
+    icon: Store,
+    cardClass: 'bg-[#FBF1E6] border-[#C87759]/55',
+    accentClass: 'bg-[#B8543F]',
+    badgeClass: 'bg-[#9A4E34] text-[#FFFDF5] border-[#743622]/40',
+    topAccent: 'shop-house',
+  },
+  {
+    id: 'playground',
+    icon: Shapes,
+    cardClass: 'bg-[#F2F8EE] border-[#7DA873]/55',
+    accentClass: 'bg-[#5B8759]',
+    badgeClass: 'bg-[#5B8759] text-[#FFFDF5] border-[#3C5F3A]/40',
+    topAccent: 'playground',
   },
 ];
 
-function renderThemeAccentStrip(kind: 'cafe' | 'library' | 'post' | 'garden' | 'reception') {
+function renderThemeAccentStrip(
+  kind: 'cafe' | 'library' | 'post' | 'garden' | 'reception' | 'playground' | 'shop-house'
+) {
   if (kind === 'cafe') {
     return (
       <div
@@ -131,6 +145,30 @@ function renderThemeAccentStrip(kind: 'cafe' | 'library' | 'post' | 'garden' | '
       />
     );
   }
+  if (kind === 'shop-house') {
+    return (
+      <div
+        aria-hidden="true"
+        className="h-2.5 w-full"
+        style={{
+          backgroundImage:
+            'repeating-linear-gradient(90deg, #C86446 0px, #C86446 16px, #FFF5E4 16px, #FFF5E4 32px)',
+        }}
+      />
+    );
+  }
+  if (kind === 'playground') {
+    return (
+      <div
+        aria-hidden="true"
+        className="h-2.5 w-full"
+        style={{
+          backgroundImage:
+            'repeating-linear-gradient(90deg, #6DB99C 0px, #6DB99C 16px, #F3C85B 16px, #F3C85B 32px, #6BA7DC 32px, #6BA7DC 48px)',
+        }}
+      />
+    );
+  }
   return (
     <div
       aria-hidden="true"
@@ -143,6 +181,14 @@ function renderThemeAccentStrip(kind: 'cafe' | 'library' | 'post' | 'garden' | '
   );
 }
 
+const SUBURBAN_LANE_LABELS: Record<LangCode, string> = {
+  vi: 'Đường ngoại ô · Khu tách biệt ngoài thị trấn chính',
+  en: 'Suburban Lane · Just outside the main town square',
+  ko: '외곽 길 · 중심 광장 바깥쪽 한적한 공간',
+  zh: '郊外小路 · 位于主镇广场外侧',
+  ja: '郊外の通り · メイン広場から少し離れたエリア',
+};
+
 export const TownMap2DFallback: React.FC<TownMap2DFallbackProps> = ({
   lang,
   webglUnavailable,
@@ -153,6 +199,12 @@ export const TownMap2DFallback: React.FC<TownMap2DFallbackProps> = ({
 }) => {
   const t = TOWN_TRANSLATIONS[lang];
   const pondUi = STUDENT_POND_UI[lang] ?? STUDENT_POND_UI.vi;
+  const coreCards = LANDMARK_CARDS.filter(
+    (c) => c.id !== 'shop-house' && c.id !== 'playground'
+  );
+  const suburbanCards = LANDMARK_CARDS.filter(
+    (c) => c.id === 'shop-house' || c.id === 'playground'
+  );
 
   return (
     <div
@@ -220,9 +272,9 @@ export const TownMap2DFallback: React.FC<TownMap2DFallbackProps> = ({
           </div>
         </div>
 
-        {/* Distinctly Themed Interactive 2D Landmark Cards */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
-          {LANDMARK_CARDS.map((card) => {
+        {/* Core Town Square Landmarks (5 core + Student Pond) */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {coreCards.map((card) => {
             const Icon = card.icon;
             const title = t.header.landmarks[card.id];
             const subtitle = t.map.landmarkSubtitles[card.id];
@@ -236,7 +288,7 @@ export const TownMap2DFallback: React.FC<TownMap2DFallbackProps> = ({
                   reducedMotion
                     ? 'transition-colors'
                     : 'kp-card-lift hover:shadow-lg'
-                } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4E7B4C] cursor-pointer ${card.cardClass} ${card.positionClass}`}
+                } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4E7B4C] cursor-pointer ${card.cardClass}`}
               >
                 {renderThemeAccentStrip(card.topAccent)}
                 <div className="relative flex flex-1 flex-col justify-between p-5">
@@ -278,7 +330,7 @@ export const TownMap2DFallback: React.FC<TownMap2DFallbackProps> = ({
             data-testid="map-2d-student-pond"
             className={`group flex min-h-[152px] flex-col overflow-hidden rounded-3xl border-2 border-[#6BB2CE]/60 bg-[#EBF7FC] text-left shadow-sm ${
               reducedMotion ? 'transition-colors' : 'kp-card-lift hover:shadow-lg'
-            } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82A6] cursor-pointer md:col-start-1 md:row-start-2`}
+            } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82A6] cursor-pointer`}
           >
             <div
               aria-hidden="true"
@@ -311,6 +363,58 @@ export const TownMap2DFallback: React.FC<TownMap2DFallbackProps> = ({
               </div>
             </div>
           </button>
+        </div>
+
+        {/* Outer Suburban Lane Row (Shop House & Playground) */}
+        <div className="mt-5 rounded-3xl border-2 border-dashed border-[#B7A077]/65 bg-[#FAF4E6]/75 p-4">
+          <div className="mb-3 flex items-center gap-2 text-xs font-bold text-[#6E5634]">
+            <span className="h-2 w-2 rounded-full bg-[#B8874A]" aria-hidden="true" />
+            <span>{SUBURBAN_LANE_LABELS[lang]}</span>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {suburbanCards.map((card) => {
+              const Icon = card.icon;
+              const title = t.header.landmarks[card.id];
+              const subtitle = t.map.landmarkSubtitles[card.id];
+              const dockLabel = t.map.dockNav[card.id];
+              return (
+                <button
+                  key={card.id}
+                  type="button"
+                  onClick={() => onOpenLandmark(card.id)}
+                  className={`group flex min-h-[136px] flex-col overflow-hidden rounded-3xl border-2 text-left shadow-sm ${
+                    reducedMotion
+                      ? 'transition-colors'
+                      : 'kp-card-lift hover:shadow-lg'
+                  } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4E7B4C] cursor-pointer ${card.cardClass}`}
+                >
+                  {renderThemeAccentStrip(card.topAccent)}
+                  <div className="relative flex flex-1 flex-col justify-between p-5">
+                    <Icon
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -bottom-3 -right-3 h-20 w-20 opacity-[0.08] text-[#3A2E20]"
+                    />
+                    <div className="relative flex items-start justify-between gap-3">
+                      <span
+                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white shadow-xs ${card.accentClass}`}
+                      >
+                        <Icon className="h-6 w-6" aria-hidden="true" />
+                      </span>
+                      <span
+                        className={`rounded-xl border px-2.5 py-0.5 font-display text-[11px] font-bold shadow-xs ${card.badgeClass}`}
+                      >
+                        {dockLabel}
+                      </span>
+                    </div>
+                    <div className="relative mt-3">
+                      <div className="font-display text-lg font-bold text-[#323A2E]">{title}</div>
+                      <div className="mt-0.5 text-xs font-medium text-[#525E4C]">{subtitle}</div>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Inspiration Hub Banner Card */}

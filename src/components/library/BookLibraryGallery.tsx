@@ -187,6 +187,37 @@ export const BookLibraryGallery: React.FC<BookLibraryGalleryProps> = ({
       aria-labelledby="book-library-heading"
       data-testid="book-library-overlay"
     >
+      {/* Signature wooden book-spine shelf trim matching School of Joy */}
+      <div
+        aria-hidden="true"
+        className="flex h-2 shrink-0 w-full items-stretch border-b border-[#8C6438]/45 bg-[#6E4D2C]"
+      >
+        {[
+          'w-[6%] bg-[#C96B56]',
+          'w-[4%] bg-[#E0B153]',
+          'w-[7%] bg-[#5B8E6E]',
+          'w-[5%] bg-[#4C7FA3]',
+          'w-[6%] bg-[#D9886A]',
+          'w-[4%] bg-[#8DA662]',
+          'w-[8%] bg-[#B85A4D]',
+          'w-[5%] bg-[#D6A445]',
+          'w-[6%] bg-[#6C9688]',
+          'w-[4%] bg-[#6D7FA8]',
+          'w-[7%] bg-[#C97B4B]',
+          'w-[5%] bg-[#5D8A58]',
+          'w-[6%] bg-[#E3C16E]',
+          'w-[5%] bg-[#547A96]',
+          'w-[7%] bg-[#BA6D63]',
+          'w-[5%] bg-[#7B9E6B]',
+          'w-[6%] bg-[#D49558]',
+          'w-[4%] bg-[#4D7A72]',
+        ].map((cls, i) => (
+          <span
+            key={i}
+            className={`${cls} border-r border-[#3B2614]/35 opacity-95`}
+          />
+        ))}
+      </div>
       {/* Ultra-slim single-row Library Top Bar (~48px) so scrolling shows almost full screen */}
       <header className="shrink-0 border-b-2 border-[#C8A252]/40 bg-[#FAF6ED] px-3 py-1.5 sm:px-5">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2">

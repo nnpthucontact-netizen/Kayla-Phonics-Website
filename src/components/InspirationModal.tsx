@@ -46,9 +46,10 @@ export const InspirationModal: React.FC<InspirationModalProps> = ({
       subtitle={content.subtitle}
       closeLabel={common.close}
       backToOverviewLabel={common.backToOverview}
-      accentBg="bg-[#F9F2DF]"
+      accentBg="bg-[#FBF2DB]"
       maxWidthClass="max-w-4xl"
       watermarkVariant="inspiration"
+      theme="inspiration"
     >
       {/* Handcrafted Needle-Felted Storybook Campsite Banner */}
       <div className="mb-4 overflow-hidden rounded-2xl border border-[#D4B475]/45 bg-[#FFFDF8] shadow-xs">

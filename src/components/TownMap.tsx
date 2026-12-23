@@ -16,6 +16,8 @@ import {
   Mail,
   Pause,
   Play,
+  Shapes,
+  Store,
   Volume2,
   VolumeX,
   X,
@@ -55,9 +57,11 @@ import {
   createMiniVillageCottage,
   createPalmTree,
   createPicketFenceSegment,
+  createPlayground,
   createPostOffice,
   createReceptionistPavilion,
   createSchoolOfJoy,
+  createShopHouse,
   createWaterRippleRing,
 } from '../three/gardenModels';
 import { TownMap2DFallback } from './TownMap2DFallback';
@@ -93,15 +97,17 @@ const SECTION_GROUND_POSITIONS: Record<TownSectionId, [number, number]> = {
   'post-office': [14.5, -9.0],
   'garden-of-feedback': [10.0, 6.2],
   receptionist: [-2.0, 6.8],
+  playground: [-25.5, -0.5],
+  'shop-house': [26.2, 3.8],
   lagoon: [-17.8, 15.2],
 };
 
 const TOWN_TREE_COORDS: [number, number][] = [
   [-24, -22], [-18, -23], [-12, -21], [-6, -23], [6, -23], [13, -22], [20, -21], [26, -22],
   [-28, -16], [-23, -15], [-9, -18], [9, -18], [22, -16], [28, -15],
-  [-27, -9], [-24, -4], [-26, 2], [-29, 7], [-22, -12], [-20, -2],
-  [25, -9], [28, -2], [23, 2], [27, 8], [21, 13], [26, 17],
-  [-8, -15], [7, -15], [-19, 1], [18, -1], [4, 12], [16, 12],
+  [-27, -9], [-29, -5], [-31, 1], [-29, 7], [-22, -12], [-20, -6.5],
+  [25, -9], [30, -2], [23, -1.8], [31, 7], [21, 13], [26, 17],
+  [-8, -15], [7, -15], [-19.5, 5.2], [21.5, -3.5], [4, 12], [16, 12],
   [-26, 22], [-19, 25], [-11, 24], [-6, 20], [1, 22], [7, 19], [13, 22], [19, 24], [25, 22],
   [-2, 16], [9, 15], [16, 18], [-29, 18], [29, 12], [-29, -22], [29, -20],
 ];
@@ -111,7 +117,7 @@ const MINI_COTTAGES: { pos: [number, number]; rot: number; wall: number; roof: n
   { pos: [-9.2, -5.2], rot: -0.25, wall: 0xfff5dc, roof: 0x5293d6 },
   { pos: [-6.8, -13.5], rot: 0.2, wall: 0xfff8e8, roof: 0xe8b038 },
   { pos: [7.6, -13.2], rot: -0.3, wall: 0xfff5dc, roof: 0x5ba356 },
-  { pos: [19.8, -2.2], rot: -0.45, wall: 0xfff8e8, roof: 0xe86b78 },
+  { pos: [22.8, -4.0], rot: -0.45, wall: 0xfff8e8, roof: 0xe86b78 },
   { pos: [17.8, 8.8], rot: -0.2, wall: 0xfff5dc, roof: 0x4f88cc },
   { pos: [4.2, 12.2], rot: 0.18, wall: 0xfff8e8, roof: 0xe38252 },
   { pos: [-8.5, 1.8], rot: 0.4, wall: 0xfff8e8, roof: 0x5eb058 },
@@ -136,6 +142,8 @@ const LANDMARK_ICONS: Record<LandmarkId, React.ComponentType<{ className?: strin
   'post-office': Mail,
   'garden-of-feedback': Flower2,
   receptionist: BellRing,
+  playground: Shapes,
+  'shop-house': Store,
 };
 
 function detectWebglAvailability(): boolean {
@@ -390,7 +398,7 @@ export const TownMap: React.FC<TownMapProps> = ({
     controls.minPolarAngle = 0.22;
     controls.maxPolarAngle = Math.PI / 2.35;
     controls.minDistance = 10;
-    controls.maxDistance = 58;
+    controls.maxDistance = 68;
     controls.panSpeed = 0.85;
 
     const cancelCameraTransition = () => {
@@ -408,11 +416,11 @@ export const TownMap: React.FC<TownMapProps> = ({
     sunLight.castShadow = !isSoftwareGl;
     sunLight.shadow.mapSize.set(1024, 1024);
     sunLight.shadow.camera.near = 4;
-    sunLight.shadow.camera.far = 80;
-    sunLight.shadow.camera.left = -26;
-    sunLight.shadow.camera.right = 26;
-    sunLight.shadow.camera.top = 26;
-    sunLight.shadow.camera.bottom = -26;
+    sunLight.shadow.camera.far = 92;
+    sunLight.shadow.camera.left = -35;
+    sunLight.shadow.camera.right = 35;
+    sunLight.shadow.camera.top = 35;
+    sunLight.shadow.camera.bottom = -35;
     sunLight.shadow.bias = -0.0005;
     sunLight.shadow.normalBias = 0.02;
     scene.add(sunLight);
@@ -479,6 +487,8 @@ export const TownMap: React.FC<TownMapProps> = ({
       'post-office': () => createPostOffice(shadowTex),
       'garden-of-feedback': () => createGardenOfFeedback(shadowTex, motionRig),
       receptionist: () => createReceptionistPavilion(shadowTex, motionRig),
+      playground: () => createPlayground(shadowTex, motionRig),
+      'shop-house': () => createShopHouse(shadowTex, motionRig),
     };
 
     LANDMARK_PLACEMENTS.forEach((placement) => {

@@ -515,7 +515,7 @@ export const AdminCommunityPanel: React.FC<AdminCommunityPanelProps> = ({
         <div className="space-y-2.5">
           <form onSubmit={handleAddPartner} className="space-y-2 rounded-lg border border-[#7CA678]/20 bg-white p-2.5">
             <div className="text-[11px] font-bold text-[#3E4C3B]">Thêm bàn gia sư liên kết</div>
-            <div className="grid grid-cols-6 gap-1">
+            <div className="grid grid-cols-7 gap-1">
               {CAFE_DRINK_OPTIONS.map((opt) => (
                 <button
                   key={opt.id}

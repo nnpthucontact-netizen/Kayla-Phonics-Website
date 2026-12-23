@@ -42,13 +42,18 @@ test('samplePatrolPose reverses facing yaw when returning along a ping-pong path
   assert.ok(Math.abs(yawBack + Math.PI / 2) < 1e-3);
 });
 
-test('all 5 landmarks and camera presets are uniquely defined', () => {
-  assert.equal(LANDMARK_PLACEMENTS.length, 5);
-  assert.equal(new Set(LANDMARK_PLACEMENTS.map((l) => l.id)).size, 5);
+test('all 7 landmarks and camera presets are uniquely defined', () => {
+  assert.equal(LANDMARK_PLACEMENTS.length, 7);
+  assert.equal(new Set(LANDMARK_PLACEMENTS.map((l) => l.id)).size, 7);
   for (const landmark of LANDMARK_PLACEMENTS) {
     assert.ok(CAMERA_PRESETS[landmark.id], `Missing camera preset for ${landmark.id}`);
   }
-  assert.ok(CAMERA_PRESETS.overview && CAMERA_PRESETS.lagoon);
+  assert.ok(
+    CAMERA_PRESETS.overview &&
+      CAMERA_PRESETS.lagoon &&
+      CAMERA_PRESETS.playground &&
+      CAMERA_PRESETS['shop-house']
+  );
   assert.ok(ANIMAL_PATROLS.length >= 5);
   for (const patrol of ANIMAL_PATROLS) {
     assert.ok(

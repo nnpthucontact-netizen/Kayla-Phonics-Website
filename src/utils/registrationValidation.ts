@@ -20,7 +20,8 @@ export type ValidCafeDrinkType =
   | 'strawberry'
   | 'peach_tea'
   | 'cocoa'
-  | 'yuzu';
+  | 'yuzu'
+  | 'genmaicha';
 export type FeedbackModerationStatus = 'pending' | 'approved';
 export type PreferredFormatId = 'online-1on1' | 'thuduc-home' | 'bienhoa-home';
 export type PreferredScheduleId =
@@ -135,6 +136,7 @@ const VALID_DRINK_TYPES = new Set<string>([
   'peach_tea',
   'cocoa',
   'yuzu',
+  'genmaicha',
 ]);
 
 export const DEFAULT_ZALO_LINK = 'https://zalo.me/';

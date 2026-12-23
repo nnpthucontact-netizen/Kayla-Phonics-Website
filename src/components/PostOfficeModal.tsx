@@ -5,9 +5,13 @@ import {
   Calculator,
   Check,
   Clock,
+  Eye,
+  EyeOff,
   Gift,
   Info,
+  KeyRound,
   Laptop,
+  Lock,
   Mail,
   MapPin,
   Palette,
@@ -16,6 +20,7 @@ import {
   Sparkles,
   Stamp,
   Ticket,
+  Unlock,
   Users,
 } from 'lucide-react';
 import {
@@ -78,6 +83,84 @@ interface BoardCopy {
   calcPerSessionNote: string;
   footerNote: string;
 }
+
+interface LockCopy {
+  badge: string;
+  title: string;
+  description: string;
+  inputPlaceholder: string;
+  unlockBtn: string;
+  wrongCode: string;
+  unlockedBadge: string;
+  relockBtn: string;
+  hintContact: string;
+}
+
+const TUITION_PASSCODE = '2027';
+const TUITION_UNLOCK_STORAGE_KEY = 'kp_tuition_unlocked_v1';
+
+const LOCK_COPY: Record<LangCode, LockCopy> = {
+  vi: {
+    badge: 'BIỂU PHÍ RIÊNG TƯ · CẦN MÃ KHÓA',
+    title: 'Nhập mã khóa để mở biểu phí học phí',
+    description:
+      'Ba mẹ vẫn có thể tham quan các quầy chương trình, ưu đãi và quyền lợi đi kèm bên dưới. Vui lòng nhập mã khóa riêng do cô Kayla gửi để xem chi tiết học phí và công cụ tạm tính.',
+    inputPlaceholder: 'Nhập mã khóa...',
+    unlockBtn: 'Mở khóa biểu phí',
+    wrongCode: 'Mã khóa chưa chính xác. Ba mẹ vui lòng kiểm tra lại hoặc nhắn cô Kayla nhé.',
+    unlockedBadge: 'Đã mở khóa biểu phí',
+    relockBtn: 'Khóa lại',
+    hintContact: 'Chưa có mã khóa? Ba mẹ có thể nhắn Zalo / Gmail / KakaoTalk bên dưới để nhận mã trực tiếp.',
+  },
+  en: {
+    badge: 'PRIVATE RATE SHEET · PASSCODE REQUIRED',
+    title: 'Enter passcode to view tuition rates',
+    description:
+      'Feel free to tour our Post Office counters, included benefits, and contact options below. Enter the private passcode shared by Kayla to unlock detailed tuition fees and the estimator.',
+    inputPlaceholder: 'Enter passcode...',
+    unlockBtn: 'Unlock Rates',
+    wrongCode: 'Incorrect passcode. Please try again or contact Kayla for access.',
+    unlockedBadge: 'Rates unlocked',
+    relockBtn: 'Lock again',
+    hintContact: 'Need a passcode? Message Kayla via Zalo, Gmail, or KakaoTalk below.',
+  },
+  ko: {
+    badge: '비공개 요금표 · 암호 필요',
+    title: '수강료 확인을 위해 암호를 입력해 주세요',
+    description:
+      '아래 우체국 안내, 포함 혜택 및 문의 채널은 자유롭게 둘러보실 수 있습니다. 상세 수강료와 계산기를 보려면 케일라 선생님께 받은 암호를 입력해 주세요.',
+    inputPlaceholder: '암호 입력...',
+    unlockBtn: '요금표 열기',
+    wrongCode: '암호가 일치하지 않습니다. 다시 확인하시거나 선생님께 문의해 주세요.',
+    unlockedBadge: '요금표 잠금 해제됨',
+    relockBtn: '다시 잠그기',
+    hintContact: '암호가 없으시면 아래 Zalo / Gmail / KakaoTalk으로 편하게 문의해 주세요.',
+  },
+  zh: {
+    badge: '私密资费表 · 需要密码',
+    title: '请输入密码查看详细学费',
+    description:
+      '欢迎先浏览邮局各窗口介绍、课程权益与联系方式。输入 Kayla 老师提供的专属密码后，即可查看详细学费表及试算工具。',
+    inputPlaceholder: '输入密码...',
+    unlockBtn: '解锁学费表',
+    wrongCode: '密码不正确，请重试或联系 Kayla 老师获取密码。',
+    unlockedBadge: '学费表已解锁',
+    relockBtn: '重新锁定',
+    hintContact: '还没有密码？可通过下方 Zalo / Gmail / KakaoTalk 联系老师获取。',
+  },
+  ja: {
+    badge: '限定料金表 · パスコード必要',
+    title: '受講料をご覧になるにはパスコードを入力してください',
+    description:
+      '各窓口のご案内・特典・お問い合わせ先はどなたでもご覧いただけます。詳細な受講料とお見積り窓口は、Kayla先生から共有されたパスコードで解除できます。',
+    inputPlaceholder: 'パスコードを入力...',
+    unlockBtn: '料金表を開く',
+    wrongCode: 'パスコードが正しくありません。再度ご確認いただくか先生までご連絡ください。',
+    unlockedBadge: '料金表ロック解除中',
+    relockBtn: '再ロック',
+    hintContact: 'パスコードをご希望の方は下の Zalo / Gmail / KakaoTalk からご連絡ください。',
+  },
+};
 
 const AIRMAIL_STRIPE_STYLE: React.CSSProperties = {
   backgroundImage:
@@ -328,6 +411,46 @@ export const PostOfficeModal: React.FC<PostOfficeModalProps> = ({
   const t = TOWN_TRANSLATIONS[lang].postOffice;
   const common = TOWN_TRANSLATIONS[lang].common;
   const copy = BOARD_COPY[lang];
+  const lockCopy = LOCK_COPY[lang];
+
+  const [isUnlocked, setIsUnlocked] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.sessionStorage.getItem(TUITION_UNLOCK_STORAGE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [passcodeInput, setPasscodeInput] = useState('');
+  const [showPasscode, setShowPasscode] = useState(false);
+  const [passcodeError, setPasscodeError] = useState(false);
+
+  const handleUnlockSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (passcodeInput.trim() === TUITION_PASSCODE) {
+      setIsUnlocked(true);
+      setPasscodeError(false);
+      setPasscodeInput('');
+      try {
+        window.sessionStorage.setItem(TUITION_UNLOCK_STORAGE_KEY, '1');
+      } catch {
+        // Ignore storage errors in restricted browsing contexts
+      }
+    } else {
+      setPasscodeError(true);
+    }
+  };
+
+  const handleRelock = () => {
+    setIsUnlocked(false);
+    setPasscodeInput('');
+    setPasscodeError(false);
+    try {
+      window.sessionStorage.removeItem(TUITION_UNLOCK_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   const [calcMode, setCalcMode] = useState<'online' | 'offline'>('offline');
   const [onlineOptId, setOnlineOptId] = useState<'online-1on1' | 'online-group3'>('online-1on1');
@@ -357,9 +480,10 @@ export const PostOfficeModal: React.FC<PostOfficeModalProps> = ({
       subtitle={t.subtitle}
       closeLabel={common.close}
       backToOverviewLabel={common.backToOverview}
-      accentBg="bg-[#F3EBDC]"
+      accentBg="bg-[#EEF4FB]"
       maxWidthClass="max-w-4xl"
       watermarkVariant="tuition"
+      theme="post-office"
     >
       <div className="space-y-5">
         {/* VINTAGE POST OFFICE DISPATCH COUNTER MASTHEAD */}
@@ -409,7 +533,110 @@ export const PostOfficeModal: React.FC<PostOfficeModalProps> = ({
           </div>
         </div>
 
-        {/* COUNTER 01 (PRIORITY): OFFLINE IN-HOME POSTAL TARIFF BOARD */}
+        {/* PASSCODE GATE: Visitors can tour the Post Office, unlock with passcode to view tuition */}
+        {!isUnlocked ? (
+          <section
+            data-testid="tuition-passcode-gate"
+            className="relative overflow-hidden rounded-[26px] border-2 border-[#C7A779] bg-[#FDF8EC] p-5 shadow-[0_8px_24px_rgba(92,66,34,0.1)] sm:p-7"
+          >
+            <div className="mx-auto flex max-w-lg flex-col items-center text-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-[#B84C42]/45 bg-[#FFF4EE] text-[#A63D34] shadow-xs">
+                <Lock className="h-7 w-7" aria-hidden="true" />
+              </div>
+              <div className="mt-3 font-mono text-[10.5px] font-bold tracking-[0.14em] text-[#9A4A2E]">
+                {lockCopy.badge}
+              </div>
+              <h3 className="font-display mt-1.5 text-lg font-bold text-[#2D241C] sm:text-xl">
+                {lockCopy.title}
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-[#5F5040] sm:text-sm">
+                {lockCopy.description}
+              </p>
+
+              <form
+                onSubmit={handleUnlockSubmit}
+                className="mt-5 flex w-full max-w-sm flex-col gap-2.5 sm:flex-row"
+              >
+                <div className="relative flex-1">
+                  <KeyRound
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8C7355]"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type={showPasscode ? 'text' : 'password'}
+                    inputMode="numeric"
+                    autoComplete="off"
+                    value={passcodeInput}
+                    onChange={(e) => {
+                      setPasscodeInput(e.target.value);
+                      if (passcodeError) setPasscodeError(false);
+                    }}
+                    placeholder={lockCopy.inputPlaceholder}
+                    aria-label={lockCopy.inputPlaceholder}
+                    data-testid="tuition-passcode-input"
+                    className={`min-h-[44px] w-full rounded-xl border-2 bg-white pl-9 pr-10 text-sm font-bold tracking-widest text-[#2E251D] outline-none transition-colors ${
+                      passcodeError
+                        ? 'border-[#C94A4A] focus:border-[#B23838]'
+                        : 'border-[#CCB592] focus:border-[#4E7B48]'
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPasscode((prev) => !prev)}
+                    aria-label={showPasscode ? 'Hide passcode' : 'Show passcode'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#7D664D] hover:bg-[#F3ECE0] cursor-pointer"
+                  >
+                    {showPasscode ? (
+                      <EyeOff className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+                <button
+                  type="submit"
+                  data-testid="tuition-passcode-submit"
+                  className="kp-pressable inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#A63D34] px-5 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#8E322A] cursor-pointer whitespace-nowrap"
+                >
+                  <Unlock className="h-4 w-4" aria-hidden="true" />
+                  <span>{lockCopy.unlockBtn}</span>
+                </button>
+              </form>
+
+              {passcodeError && (
+                <p
+                  role="alert"
+                  data-testid="tuition-passcode-error"
+                  className="mt-2.5 text-xs font-semibold text-[#B23838]"
+                >
+                  {lockCopy.wrongCode}
+                </p>
+              )}
+
+              <p className="mt-4 text-[11px] font-medium text-[#75614B]">
+                {lockCopy.hintContact}
+              </p>
+            </div>
+          </section>
+        ) : (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#A5C69A] bg-[#F1F8EE] px-4 py-2.5">
+              <div className="inline-flex items-center gap-2 text-xs font-bold text-[#34612F]">
+                <Unlock className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{lockCopy.unlockedBadge}</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleRelock}
+                data-testid="tuition-relock-btn"
+                className="kp-pressable inline-flex items-center gap-1.5 rounded-lg border border-[#A5C69A] bg-white px-2.5 py-1 text-[11px] font-bold text-[#3D6038] hover:bg-[#E7F2E2] cursor-pointer"
+              >
+                <Lock className="h-3 w-3" aria-hidden="true" />
+                <span>{lockCopy.relockBtn}</span>
+              </button>
+            </div>
+
+            {/* COUNTER 01 (PRIORITY): OFFLINE IN-HOME POSTAL TARIFF BOARD */}
         <section
           aria-labelledby="tuition-offline-heading"
           data-testid="tuition-offline-section"
@@ -957,6 +1184,8 @@ export const PostOfficeModal: React.FC<PostOfficeModalProps> = ({
             </div>
           </div>
         </section>
+          </>
+        )}
 
         {/* Included Benefits List */}
         <div className="rounded-2xl border border-[#CBB696] bg-[#FFFDF8] p-4 sm:p-5">

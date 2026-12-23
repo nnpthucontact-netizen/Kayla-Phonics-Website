@@ -34,6 +34,12 @@ const InspirationModal = lazy(() =>
 const StudentFishPondModal = lazy(() =>
   import('./components/StudentFishPondModal').then((m) => ({ default: m.StudentFishPondModal }))
 );
+const PlaygroundModal = lazy(() =>
+  import('./components/PlaygroundModal').then((m) => ({ default: m.PlaygroundModal }))
+);
+const ShopHouseModal = lazy(() =>
+  import('./components/ShopHouseModal').then((m) => ({ default: m.ShopHouseModal }))
+);
 
 export default function App() {
   const [lang, setLang] = useState<LangCode>('vi');
@@ -158,6 +164,25 @@ export default function App() {
           />
         )}
 
+
+        {activeLandmark === 'playground' && (
+          <PlaygroundModal
+            open
+            onClose={() => setActiveLandmark(null)}
+            lang={lang}
+            onGoToShopHouse={() => handleOpenLandmark('shop-house')}
+            onGoToSchool={() => handleOpenLandmark('school-of-joy')}
+          />
+        )}
+
+        {activeLandmark === 'shop-house' && (
+          <ShopHouseModal
+            open
+            onClose={() => setActiveLandmark(null)}
+            lang={lang}
+            onGoToReceptionist={() => handleOpenLandmark('receptionist')}
+          />
+        )}
 
         {studentPondOpen && (
           <StudentFishPondModal

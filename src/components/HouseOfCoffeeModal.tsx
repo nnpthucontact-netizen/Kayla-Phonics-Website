@@ -5,15 +5,23 @@ import {
   ArrowRight,
   BookOpen,
   ExternalLink,
-  GraduationCap,
   HeartHandshake,
   Lock,
+  Mail,
   MapPin,
   MessageCircle,
   Sparkles,
   Users,
   X,
 } from 'lucide-react';
+import { ARRI_CONTACT, ARRI_PROFILE } from '../data/arriProfile';
+import {
+  OrgEmblemBadge,
+  resolveArriCredentialEmblem,
+  resolveArriJourneyEmblem,
+  resolveKaylaCredentialEmblem,
+  resolveKaylaJourneyEmblem,
+} from './OrgEmblemBadge';
 import {
   CAFE_LOUNGE_UI,
   getCafeDrinkLabel,
@@ -83,7 +91,7 @@ const ABOUT_UI: Record<
     backToCafe: 'Quay lại quán cafe',
     kaylaBubble: 'Chào ba mẹ! Nhấp vào cô nhé',
     kaylaGreeting:
-      '“Chào ba mẹ ghé chơi! Mình là Kayla Phonics (ENTP) — pha một ly Oat Latte ấm rồi cùng xem cách tư duy hệ thống, sự nhanh nhạy và các ý tưởng học sáng tạo biến giờ học tiếng Anh 1:1 thành chuyến phiêu lưu thú vị cho bé nhé!”',
+      '“Chào ba mẹ ghé chơi! Mình là Kayla Phonics (ENTP) — pha một ly cà phê sữa tươi Oatmilk rồi cùng xem cách tư duy hệ thống, sự nhanh nhạy và các ý tưởng học sáng tạo biến giờ học tiếng Anh 1:1 thành chuyến phiêu lưu thú vị cho bé nhé!”',
     partnerBubble: (name) => `Chào ba mẹ! Mình là ${name}`,
     partnerGreeting: (name, specialty) =>
       `“Xin chào ba mẹ! Mình là ${name}, gia sư liên kết tại tiệm cafe chuyên đồng hành cùng bé về ${specialty}. Rất vui được kết nối với gia đình mình!”`,
@@ -143,7 +151,7 @@ const ABOUT_UI: Record<
     backToCafe: 'Back to café',
     kaylaBubble: 'Hi there! Click me to chat',
     kaylaGreeting:
-      '“Welcome in! I’m Kayla Phonics (ENTP). Grab a warm oat latte and let me show you how energetic curiosity, creative games, and structured systems make 1:1 English genuinely fun for kids!”',
+      '“Welcome in! I’m Kayla Phonics (ENTP). Grab a glass of creamy oatmilk coffee and let me show you how energetic curiosity, creative games, and structured systems make 1:1 English genuinely fun for kids!”',
     partnerBubble: (name) => `Hi! I’m ${name}`,
     partnerGreeting: (name, specialty) =>
       `“Hello! I’m ${name}, a partner tutor at our café focusing on ${specialty}. Feel free to reach out anytime to chat about your child!”`,
@@ -203,7 +211,7 @@ const ABOUT_UI: Record<
     backToCafe: '카페로 돌아가기',
     kaylaBubble: '안녕하세요! 클릭해 주세요',
     kaylaGreeting:
-      '“어서 오세요! ENTP 성향의 Kayla Phonics입니다. 따뜻한 오트 라떼 한 잔과 함께 호기심 가득한 창의 놀이와 체계적인 1:1 영어 수업을 소개해 드릴게요!”',
+      '“어서 오세요! ENTP 성향의 Kayla Phonics입니다. 부드러운 오트밀크 라떼 커피 한 잔과 함께 호기심 가득한 창의 놀이와 체계적인 1:1 영어 수업을 소개해 드릴게요!”',
     partnerBubble: (name) => `안녕하세요! ${name}입니다`,
     partnerGreeting: (name, specialty) =>
       `“반갑습니다! ${specialty} 수업을 함께하는 연계 튜터 ${name}입니다. 편하게 연락 주세요!”`,
@@ -235,7 +243,7 @@ const ABOUT_UI: Record<
     backToCafe: '返回咖啡屋',
     kaylaBubble: '你好呀！点我聊聊吧',
     kaylaGreeting:
-      '“欢迎来坐！我是 ENTP 性格的 Kayla Phonics。泡一杯燕麦拿铁，带你了解我们充满好奇心、创意互动与清晰逻辑的 1对1 英语课！”',
+      '“欢迎来坐！我是 ENTP 性格的 Kayla Phonics。来一杯香浓的燕麦鲜奶咖啡，带你了解我们充满好奇心、创意互动与清晰逻辑的 1对1 英语课！”',
     partnerBubble: (name) => `你好！我是 ${name}`,
     partnerGreeting: (name, specialty) =>
       `“你好呀！我是咖啡屋的合作导师 ${name}，擅长 ${specialty}。欢迎随时联系交流！”`,
@@ -267,7 +275,7 @@ const ABOUT_UI: Record<
     backToCafe: 'カフェに戻る',
     kaylaBubble: 'こんにちは！クリックしてね',
     kaylaGreeting:
-      '“ようこそ！ENTPタイプの Kayla Phonics です。温かいオーツラテを飲みながら、好奇心とアイデアにあふれた1対1英語レッスンをご紹介します！”',
+      '“ようこそ！ENTPタイプの Kayla Phonics です。まろやかなオーツミルクコーヒーと一緒に、好奇心とアイデアにあふれた1対1英語レッスンをご紹介します！”',
     partnerBubble: (name) => `こんにちは！${name}です`,
     partnerGreeting: (name, specialty) =>
       `“はじめまして！${specialty}を担当する連携チューターの ${name} です。お気軽にご連絡くださいね！”`,
@@ -328,9 +336,11 @@ export const HouseOfCoffeeModal: React.FC<HouseOfCoffeeModalProps> = ({
   const common = TOWN_TRANSLATIONS[lang].common;
 
   const [tab, setTab] = useState<KaylaTab>('basic');
+  const [arriTab, setArriTab] = useState<KaylaTab>('basic');
   const [partners, setPartners] = useState<CafePartnerRecord[]>([]);
   const [spotlight, setSpotlight] = useState<SpotlightTarget | null>(null);
   const [ownerOpen, setOwnerOpen] = useState(false);
+  const arriContent = ARRI_PROFILE[lang] ?? ARRI_PROFILE.vi;
 
   const loadPartners = useCallback(async () => {
     try {
@@ -400,9 +410,10 @@ export const HouseOfCoffeeModal: React.FC<HouseOfCoffeeModalProps> = ({
       subtitle={ui.modalSubtitle}
       closeLabel={common.close}
       backToOverviewLabel={common.backToOverview}
-      accentBg="bg-[#F6EFE2]"
+      accentBg="bg-[#F5EADC]"
       maxWidthClass="max-w-5xl"
-      watermarkVariant="inspiration"
+      watermarkVariant="cafe"
+      theme="cafe"
       headerExtra={
         <button
           type="button"
@@ -522,43 +533,46 @@ export const HouseOfCoffeeModal: React.FC<HouseOfCoffeeModalProps> = ({
             {featuredPartner && (
               <button
                 type="button"
-                onClick={() => setSpotlight({ kind: 'partner', partner: featuredPartner })}
+                onClick={() => {
+                  setArriTab('basic');
+                  setSpotlight({ kind: 'partner', partner: featuredPartner });
+                }}
                 data-testid={`cafe-char-${featuredPartner.id}`}
                 className="group absolute bottom-[10%] right-[10%] sm:right-[14%] z-10 flex flex-col items-center cursor-pointer focus-visible:outline-none"
                 aria-label={featuredPartner.tutorName}
               >
                 {/* Floating comic speech bubble (clickable as part of the character button) */}
                 <div
-                  className="kp-speech-bounce absolute -top-11 left-1/2 whitespace-nowrap rounded-2xl border border-[#E2C2B2] bg-[#FFFDF8]/96 px-3 py-1.5 text-[11px] font-bold text-[#4A2F24] shadow-md transition-transform group-hover:scale-105"
+                  className="kp-speech-bounce absolute -top-11 left-1/2 whitespace-nowrap rounded-2xl border border-[#C6D8BA] bg-[#FFFDF8]/96 px-3 py-1.5 text-[11px] font-bold text-[#2F462D] shadow-md transition-transform group-hover:scale-105"
                   style={{ animationDelay: '-1.3s' }}
                 >
                   <span>{ui.partnerBubble(featuredPartner.tutorName)}</span>
                   <span
                     aria-hidden="true"
-                    className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b border-r border-[#E2C2B2] bg-[#FFFDF8]"
+                    className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b border-r border-[#C6D8BA] bg-[#FFFDF8]"
                   />
                 </div>
 
                 {/* Animated cute 2D die-cut portrait standee */}
                 <div className="kp-char-breathe-alt relative">
-                  <div className="h-[136px] w-[136px] overflow-hidden rounded-[30px] border-4 border-[#FFFDF8] bg-[#FBF6EC] shadow-[0_12px_26px_rgba(70,46,24,0.28)] transition-transform duration-200 group-hover:-translate-y-1.5 group-hover:scale-[1.06] group-hover:ring-4 group-hover:ring-[#F7C5B3]/80 sm:h-[178px] sm:w-[178px]">
+                  <div className="h-[136px] w-[136px] overflow-hidden rounded-[30px] border-4 border-[#FFFDF8] bg-[#FBF6EC] shadow-[0_12px_26px_rgba(70,46,24,0.28)] transition-transform duration-200 group-hover:-translate-y-1.5 group-hover:scale-[1.06] group-hover:ring-4 group-hover:ring-[#BDD6A6]/85 sm:h-[178px] sm:w-[178px]">
                     {renderPartnerPortrait(featuredPartner, 'h-full w-full object-cover object-top')}
                   </div>
                   <span
                     aria-hidden="true"
-                    className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#FFFDF8] bg-[#FDEEE5] shadow-md"
+                    className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#FFFDF8] bg-[#F2F0DF] shadow-md"
                   >
-                    <CafeDrinkCupSvg drinkType={featuredPartner.drinkType || 'peach_tea'} size={24} />
+                    <CafeDrinkCupSvg drinkType={featuredPartner.drinkType || 'genmaicha'} size={24} />
                   </span>
                 </div>
 
                 {/* Wooden game nameplate */}
-                <div className="mt-2.5 flex flex-col items-center rounded-xl border border-[#D8B49E] bg-[#FFFDF7]/95 px-3.5 py-1 shadow-md">
-                  <span className="font-display text-xs font-bold leading-tight text-[#3B261C] sm:text-sm">
+                <div className="mt-2.5 flex flex-col items-center rounded-xl border border-[#C6D4B8] bg-[#FFFDF7]/95 px-3.5 py-1 shadow-md">
+                  <span className="font-display text-xs font-bold leading-tight text-[#2E3C2B] sm:text-sm">
                     {featuredPartner.tutorName}
                   </span>
-                  <span className="text-[10px] font-semibold text-[#B9624F] whitespace-nowrap">
-                    {ui.partnerTag}
+                  <span className="text-[10px] font-semibold text-[#567D4F] whitespace-nowrap">
+                    {ui.partnerTag} · {getCafeDrinkLabel(featuredPartner.drinkType || 'genmaicha', lang)}
                   </span>
                 </div>
               </button>
@@ -680,7 +694,7 @@ export const HouseOfCoffeeModal: React.FC<HouseOfCoffeeModalProps> = ({
                       drinkType={
                         spotlight.kind === 'kayla'
                           ? 'latte'
-                          : spotlight.partner.drinkType || 'peach_tea'
+                          : spotlight.partner.drinkType || 'genmaicha'
                       }
                       size={24}
                     />
@@ -698,7 +712,7 @@ export const HouseOfCoffeeModal: React.FC<HouseOfCoffeeModalProps> = ({
                 <p className="mt-0.5 text-xs font-medium text-[#6B543E]">
                   {spotlight.kind === 'kayla'
                     ? getCafeDrinkLabel('latte', lang)
-                    : getCafeDrinkLabel(spotlight.partner.drinkType || 'peach_tea', lang)}
+                    : getCafeDrinkLabel(spotlight.partner.drinkType || 'genmaicha', lang)}
                 </p>
               </div>
             </div>
@@ -883,22 +897,28 @@ export const HouseOfCoffeeModal: React.FC<HouseOfCoffeeModalProps> = ({
                       data-testid="about-panel-journey"
                     >
                       {t.journey.map((item) => (
-                        <div key={item.id} className="relative">
+                        <div key={item.id} className="relative flex items-start gap-3">
                           <span
                             aria-hidden="true"
-                            className="absolute -left-[27px] top-1.5 h-3 w-3 rounded-full border-2 border-[#FFFDF8] bg-[#5B8759]"
+                            className="absolute -left-[27px] top-3 h-3 w-3 rounded-full border-2 border-[#FFFDF8] bg-[#5B8759]"
                           />
-                          <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-[#5B8759] tabular-nums">
-                            <span>{item.period}</span>
-                            <span aria-hidden="true" className="text-[#B8AB98]">
-                              ·
-                            </span>
-                            <span className="text-[#7D664E]">{item.place}</span>
+                          <OrgEmblemBadge
+                            emblem={resolveKaylaJourneyEmblem(item.id)}
+                            className="mt-0.5"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-[#5B8759] tabular-nums">
+                              <span>{item.period}</span>
+                              <span aria-hidden="true" className="text-[#B8AB98]">
+                                ·
+                              </span>
+                              <span className="text-[#7D664E]">{item.place}</span>
+                            </div>
+                            <h4 className="font-display mt-0.5 text-base font-bold text-[#2F3F2C]">
+                              {item.role}
+                            </h4>
+                            <p className="mt-1 text-xs leading-relaxed text-[#54473B]">{item.summary}</p>
                           </div>
-                          <h4 className="font-display mt-0.5 text-base font-bold text-[#2F3F2C]">
-                            {item.role}
-                          </h4>
-                          <p className="mt-1 text-xs leading-relaxed text-[#54473B]">{item.summary}</p>
                         </div>
                       ))}
                     </div>
@@ -911,10 +931,11 @@ export const HouseOfCoffeeModal: React.FC<HouseOfCoffeeModalProps> = ({
                     >
                       {t.credentials.map((cred) => (
                         <div key={cred.title} className="flex items-start gap-3 py-3.5 first:pt-0 last:pb-0">
-                          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EAF2E6] text-[#4E7B4C]">
-                            <GraduationCap className="h-4 w-4" aria-hidden="true" />
-                          </span>
-                          <div>
+                          <OrgEmblemBadge
+                            emblem={resolveKaylaCredentialEmblem(cred.title)}
+                            className="mt-0.5"
+                          />
+                          <div className="min-w-0 flex-1">
                             <div className="text-[11px] font-bold text-[#8A6D47] tabular-nums">
                               {cred.period}
                             </div>
@@ -955,9 +976,292 @@ export const HouseOfCoffeeModal: React.FC<HouseOfCoffeeModalProps> = ({
                     </div>
                   </div>
                 </div>
+              ) : isArriTutor(spotlight.partner) ? (
+                <div className="space-y-5" data-testid="arri-spotlight-profile">
+                  {/* Direct spoken greeting bubble from Arri (ENFJ · Genmaicha) */}
+                  <div className="rounded-2xl border border-[#C6D8BA] bg-[#F4F8EF] p-4">
+                    <div className="text-[11px] font-bold text-[#4C7A4A]">
+                      {arriContent.roleLine}
+                    </div>
+                    <p className="mt-1 text-sm italic leading-relaxed text-[#2F3F2D]">
+                      {arriContent.greeting}
+                    </p>
+                    <p className="mt-2 text-xs font-medium text-[#5A6E56]">
+                      {arriContent.metaLine}
+                    </p>
+                  </div>
+
+                  {/* Clean underline tabs for Arri */}
+                  <div
+                    role="tablist"
+                    aria-label="Arri profile tabs"
+                    className="flex flex-wrap gap-x-5 gap-y-2 border-b border-[#E6DAC8]"
+                  >
+                    {(['basic', 'journey', 'education'] as KaylaTab[]).map((key) => {
+                      const active = arriTab === key;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          data-testid={`arri-tab-${key}`}
+                          onClick={() => setArriTab(key)}
+                          className={`relative pb-2.5 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap sm:text-[13px] ${
+                            active
+                              ? 'text-[#3D5D38]'
+                              : 'text-[#806E5B] hover:text-[#3D2E21]'
+                          }`}
+                        >
+                          <span>{ui.tabs[key]}</span>
+                          {active && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute bottom-[-1px] left-0 right-0 h-[2.5px] rounded-full bg-[#5E9E6E]"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {arriTab === 'basic' && (
+                    <div className="kp-motion-panel space-y-4" data-testid="arri-panel-basic">
+                      <div>
+                        <div className="text-xs font-bold text-[#4C7A4A]">
+                          {arriContent.fullName}
+                        </div>
+                        <p className="mt-1 text-sm leading-[1.75] text-[#43372C]">
+                          {arriContent.bio}
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-y-3 border-y border-[#E6DAC8] py-3.5 sm:grid-cols-4 sm:divide-x sm:divide-[#E6DAC8]">
+                        {arriContent.stats.map((s) => (
+                          <div key={s.label} className="text-center sm:px-2">
+                            <div className="font-display text-xl font-bold text-[#3D6A43] tabular-nums">
+                              {s.value}
+                            </div>
+                            <div className="mt-0.5 text-[11px] font-medium text-[#6C5C4C]">
+                              {s.label}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* MBTI · ENFJ Interactive 4-Axis Personality Chart */}
+                      <section
+                        data-testid="arri-mbti-enfj-chart"
+                        aria-label="MBTI ENFJ Personality Chart"
+                        className="rounded-2xl border border-[#CBDCC2] bg-[#F3F8EE]/90 p-4 shadow-xs"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-xl bg-[#4E7E53] font-display text-base font-bold tracking-wider text-[#FFFDF8] shadow-xs">
+                              ENFJ
+                            </div>
+                            <div>
+                              <h4 className="font-display text-sm font-bold text-[#2F3F2C]">
+                                {arriContent.mbtiHeading}
+                              </h4>
+                              <p className="text-[11px] font-medium text-[#5A6D57]">
+                                {arriContent.mbtiSub}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="rounded-full border border-[#BDD3B2] bg-[#FFFDF8] px-2.5 py-0.5 text-[10px] font-semibold text-[#546B4F]">
+                            {arriContent.mbtiBadgeLabel}
+                          </span>
+                        </div>
+
+                        <div className="mt-3.5 space-y-3">
+                          {arriContent.mbtiTraits.map((trait) => (
+                            <div key={trait.code} className="space-y-1">
+                              <div className="flex items-center justify-between gap-2 text-[11px]">
+                                <span className="font-bold text-[#2F3F2C]">
+                                  {trait.primary}{' '}
+                                  <span
+                                    className="font-display tabular-nums"
+                                    style={{ color: trait.accent }}
+                                  >
+                                    {trait.pct}%
+                                  </span>
+                                </span>
+                                <span className="font-medium text-[#7D8A78]">
+                                  {trait.opposite} {100 - trait.pct}%
+                                </span>
+                              </div>
+                              <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-[#DCE6D5]">
+                                <div
+                                  className="h-full rounded-full transition-all duration-500"
+                                  style={{
+                                    width: `${trait.pct}%`,
+                                    backgroundColor: trait.accent,
+                                  }}
+                                />
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute bottom-0 top-0 left-1/2 w-[1.5px] -translate-x-1/2 bg-[#FFFDF8]/85"
+                                />
+                              </div>
+                              <p className="text-[10.5px] leading-snug text-[#546350]">
+                                {trait.howItHelps}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+
+                        <p className="mt-3 border-t border-dashed border-[#CBDCC2] pt-2.5 text-[11px] leading-relaxed text-[#485745]">
+                          {arriContent.mbtiNote}
+                        </p>
+                      </section>
+
+                      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#DFCEB5] bg-[#FAF5EB] px-3.5 py-2.5 text-xs text-[#4C3F30]">
+                        <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#5E9E6E]" aria-hidden="true" />
+                        <span className="font-bold">{arriContent.interestsLabel}:</span>
+                        <span>{arriContent.interestsValue}</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {arriTab === 'journey' && (
+                    <div
+                      className="kp-motion-panel relative space-y-4 border-l-2 border-[#C8DDC0] pl-5"
+                      data-testid="arri-panel-journey"
+                    >
+                      {arriContent.journey.map((item) => (
+                        <div key={item.id} className="relative flex items-start gap-3">
+                          <span
+                            aria-hidden="true"
+                            className="absolute -left-[27px] top-3 h-3 w-3 rounded-full border-2 border-[#FFFDF8] bg-[#5E9E6E]"
+                          />
+                          <OrgEmblemBadge
+                            emblem={resolveArriJourneyEmblem(item.id)}
+                            className="mt-0.5"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-[#4C7A4A] tabular-nums">
+                              <span>{item.period}</span>
+                              <span aria-hidden="true" className="text-[#B8AB98]">
+                                ·
+                              </span>
+                              <span className="text-[#6F5E4A]">{item.place}</span>
+                            </div>
+                            <h4 className="font-display mt-0.5 text-base font-bold text-[#2F3F2C]">
+                              {item.role}
+                            </h4>
+                            <p className="mt-1 text-xs leading-relaxed text-[#54473B]">
+                              {item.summary}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {arriTab === 'education' && (
+                    <div
+                      className="kp-motion-panel divide-y divide-[#E7DAC6]"
+                      data-testid="arri-panel-education"
+                    >
+                      {arriContent.credentials.map((cred) => (
+                        <div
+                          key={cred.title}
+                          className="flex items-start gap-3 py-3.5 first:pt-0 last:pb-0"
+                        >
+                          <OrgEmblemBadge
+                            emblem={resolveArriCredentialEmblem(cred.title, cred.description)}
+                            className="mt-0.5"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="text-[11px] font-bold text-[#6E7E46] tabular-nums">
+                              {cred.period}
+                            </div>
+                            <h4 className="font-display text-base font-bold text-[#2F3F2C]">
+                              {cred.title}
+                            </h4>
+                            <p className="mt-1 text-xs leading-relaxed text-[#54473B]">
+                              {cred.description}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="space-y-3 border-t border-[#E6DAC8] pt-4">
+                    {/* Arri's open tuition & monthly capacity strip */}
+                    <div
+                      data-testid="arri-tuition-capacity"
+                      className="grid grid-cols-1 gap-2.5 rounded-2xl border border-[#C6D8BA] bg-[#F4F8EF] p-3.5 sm:grid-cols-2"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#4C7A4A] border border-[#C6D8BA] shadow-xs">
+                          <Sparkles className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-[10.5px] font-semibold text-[#5A6E56]">
+                            {arriContent.tuitionLabel}
+                          </div>
+                          <div className="font-display text-sm font-bold text-[#2F4A2D] tabular-nums">
+                            {arriContent.tuitionValue}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#4C7A4A] border border-[#C6D8BA] shadow-xs">
+                          <Users className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-[10.5px] font-semibold text-[#5A6E56]">
+                            {arriContent.capacityLabel}
+                          </div>
+                          <div className="font-display text-sm font-bold text-[#2F4A2D]">
+                            {arriContent.capacityValue}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#5A6E56]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <MapPin className="h-3.5 w-3.5 text-[#5E9E6E]" aria-hidden="true" />
+                        <span>{spotlight.partner.area}</span>
+                      </span>
+                      <span className="text-[11px] font-medium text-[#6C5C4C]">
+                        {arriContent.contactNote}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <a
+                        href={spotlight.partner.zaloUrl || ARRI_CONTACT.zaloUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-testid="arri-zalo-link"
+                        className="kp-pressable inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#0068FF] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#0056D6]"
+                      >
+                        <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                        <span>
+                          {cafeUi.contactZalo} ({ARRI_CONTACT.phoneDisplay})
+                        </span>
+                        <ExternalLink className="h-3 w-3 opacity-85" aria-hidden="true" />
+                      </a>
+                      <a
+                        href={`mailto:${ARRI_CONTACT.email}`}
+                        className="kp-pressable inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#C6D4B8] bg-white px-4 py-2 text-xs font-bold text-[#3C5639] shadow-xs"
+                      >
+                        <Mail className="h-3.5 w-3.5 text-[#B44438]" aria-hidden="true" />
+                        <span>
+                          {arriContent.contactEmailLabel} ({ARRI_CONTACT.email})
+                        </span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
               ) : (
                 <div className="space-y-5">
-                  {/* Spoken greeting bubble from Arri / Partner Tutor */}
+                  {/* Spoken greeting bubble from other Partner Tutor */}
                   <div className="rounded-2xl border border-[#E5C9B9] bg-[#FDF5EF] p-4">
                     <div className="text-xs font-bold text-[#B9624F]">
                       {spotlight.partner.specialty}

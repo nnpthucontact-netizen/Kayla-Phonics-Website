@@ -18,6 +18,8 @@ const LANDMARK_ORDER: LandmarkId[] = [
   'school-of-joy',
   'post-office',
   'garden-of-feedback',
+  'shop-house',
+  'playground',
 ];
 
 const LANGUAGES: { code: LangCode; nativeName: string; flag: string }[] = [
@@ -100,7 +102,7 @@ export const TownHeader: React.FC<TownHeaderProps> = ({
           {/* Zone 2: Town Landmark Links + Inspiration (Desktop Wide) */}
           <nav
             aria-label="Town landmarks"
-            className="hidden xl:flex shrink-0 items-center gap-0.5 text-xs font-semibold text-[#42543E]"
+            className="hidden xl:flex shrink-0 items-center gap-0.5 text-[11px] font-semibold text-[#42543E]"
           >
             {LANDMARK_ORDER.map((id) => {
               const isActive = activeLandmark === id;
@@ -110,7 +112,7 @@ export const TownHeader: React.FC<TownHeaderProps> = ({
                   type="button"
                   onClick={() => onSelectLandmark(id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`kp-pressable whitespace-nowrap shrink-0 rounded-full px-2.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4E7B4C] cursor-pointer ${
+                  className={`kp-pressable whitespace-nowrap shrink-0 rounded-full px-1.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4E7B4C] cursor-pointer ${
                     isActive
                       ? 'border border-[#C66B5B]/45 bg-[#FFF6F2] text-[#B85747] shadow-xs'
                       : 'border border-transparent hover:border-[#7CA678]/35 hover:bg-[#FFFDF8]/85 hover:text-[#2E3D2B]'
@@ -125,7 +127,7 @@ export const TownHeader: React.FC<TownHeaderProps> = ({
               type="button"
               onClick={onOpenInspiration}
               aria-current={inspirationOpen ? 'page' : undefined}
-              className={`kp-pressable inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-full px-2.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B67E26] cursor-pointer ${
+              className={`kp-pressable inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-full px-1.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B67E26] cursor-pointer ${
                 inspirationOpen
                   ? 'border border-[#D4B475]/55 bg-[#F9F2DF] text-[#96651A] shadow-xs'
                   : 'border border-transparent hover:border-[#D4B475]/45 hover:bg-[#FFFDF8]/85 hover:text-[#2E3D2B]'

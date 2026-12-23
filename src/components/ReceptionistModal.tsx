@@ -466,6 +466,7 @@ export const ReceptionistModal: React.FC<ReceptionistModalProps> = ({
       accentBg="bg-[#FFF4DA]"
       maxWidthClass="max-w-6xl"
       watermarkVariant="schedule"
+      theme="reception"
     >
       {/* Sunlit Garden Welcome Gazebo Awning Banner */}
       <div
@@ -580,7 +581,22 @@ export const ReceptionistModal: React.FC<ReceptionistModalProps> = ({
                 />
                 <div className="flex-1 space-y-1.5">
                   <div className="font-display text-sm font-bold">{t.successTitle}</div>
-                  <p className="leading-relaxed">{t.successDesc}</p>
+                  {latestReceipt.serverEmailStatus === 'sent' ||
+                  latestReceipt.emailStatus === 'sent' ? (
+                    <p className="leading-relaxed">{t.successDesc}</p>
+                  ) : (
+                    <p className="leading-relaxed font-medium text-[#7C3A14]">
+                      {lang === 'vi'
+                        ? 'Phiếu đăng ký đã được lưu trên hệ thống, nhưng email tự động hiện chưa gửi được về hộp thư của cô Kayla (nnpthu.contact@gmail.com). Ba mẹ vui lòng bấm nút "Gửi Gmail" bên dưới hoặc nhắn KakaoTalk (kaylakayla) để cô nhận thông tin ngay nhé!'
+                        : lang === 'ko'
+                        ? '신청서가 저장되었지만, 현재 자동 이메일 전송이 완료되지 않았습니다. 아래 "Gmail 보내기" 버튼을 누르시거나 KakaoTalk(kaylakayla)으로 알려 주시면 바로 확인하겠습니다!'
+                        : lang === 'zh'
+                        ? '登记表已保存，但自动邮件暂未成功发出。请点击下方“发送 Gmail”按钮或通过 KakaoTalk（kaylakayla）告知老师，方便老师第一时间确认！'
+                        : lang === 'ja'
+                        ? 'お申込みは保存されましたが、自動メール送信が完了していない状態です。下の「Gmailで送信」ボタン、または KakaoTalk（kaylakayla）からご連絡いただけると確実です！'
+                        : 'Your registration is saved, but automatic email delivery did not complete. Please click "Gmail" below or message KakaoTalk (kaylakayla) so Kayla receives your request right away!'}
+                    </p>
+                  )}
                   <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5C935]/75 bg-[#FFFBE0] px-3 py-2 text-[#4A3B00]">
                     <span className="font-bold">{t.emailSavedNote}</span>
                     <button

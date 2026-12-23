@@ -3,8 +3,8 @@ import kaylaCafeIndoorImg from '../assets/images/kayla_cafe_indoor_1797754584696
 import cafeTablesBannerImg from '../assets/images/cafe_tables_banner_1797754585361.jpg';
 import radishGardenBannerImg from '../assets/images/radish_garden_banner_1797754585926.jpg';
 import cafeCozyBg2dImg from '../assets/images/cafe_cozy_bg_2d_1797874733451.jpg';
-import tutorKayla2dImg from '../assets/images/tutor_kayla_2d_1797874735172.jpg';
-import tutorArri2dImg from '../assets/images/tutor_arri_2d_1797874735964.jpg';
+import tutorKayla2dImg from '../assets/images/tutor_kayla_oatmilk_2d_1797954835914.jpg';
+import tutorArri2dImg from '../assets/images/tutor_arri_genmaicha_2d_1797954837029.jpg';
 import { CafeDrinkType, getCafeDrinkMeta } from '../data/cafeLoungeConfig';
 import { getRadishMeta, RadishType } from '../data/radishFeedbackConfig';
 

@@ -58,6 +58,18 @@ export const LANDMARK_PLACEMENTS: LandmarkPlacement[] = [
     labelOffsetY: 5.2,
     accentHex: '#D4912A',
   },
+  {
+    id: 'playground',
+    position: [-25.5, 0, -0.5],
+    labelOffsetY: 4.5,
+    accentHex: '#5B8759',
+  },
+  {
+    id: 'shop-house',
+    position: [26.2, 0, 3.8],
+    labelOffsetY: 4.9,
+    accentHex: '#B8543F',
+  },
 ];
 
 export const LAGOON_SIGN_ANCHOR: [number, number, number] = [-16.8, 4.2, 14.5];
@@ -65,8 +77,8 @@ export const LAGOON_SIGN_ANCHOR: [number, number, number] = [-16.8, 4.2, 14.5];
 export const CAMERA_PRESETS: Record<CameraPresetId, CameraPreset> = {
   overview: {
     id: 'overview',
-    position: [0, 32, 30.5],
-    target: [0, 0, 0.2],
+    position: [0, 37, 36.5],
+    target: [0.3, 0, 0.4],
   },
   'house-of-coffee': {
     id: 'house-of-coffee',
@@ -92,6 +104,16 @@ export const CAMERA_PRESETS: Record<CameraPresetId, CameraPreset> = {
     id: 'receptionist',
     position: [-2.0, 11.5, 18.5],
     target: [-2.0, 1.0, 6.0],
+  },
+  playground: {
+    id: 'playground',
+    position: [-25.5, 11.2, 12.2],
+    target: [-25.5, 0.8, -0.5],
+  },
+  'shop-house': {
+    id: 'shop-house',
+    position: [25.2, 11.2, 16.0],
+    target: [26.2, 1.2, 3.8],
   },
   lagoon: {
     id: 'lagoon',
@@ -178,8 +200,8 @@ export const ANIMAL_PATROLS: PatrolWaypointConfig[] = [
     id: 'puppy-cream',
     species: 'puppy',
     points: [
-      [-14.0, 0, 3.5],
-      [-9.0, 0, 6.2],
+      [-12.2, 0, 6.8],
+      [-9.0, 0, 6.8],
       [-5.5, 0, 9.8],
       [-8.2, 0, 13.5],
     ],

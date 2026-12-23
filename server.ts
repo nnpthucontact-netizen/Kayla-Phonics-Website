@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import dotenv from 'dotenv';
+import nodemailer from 'nodemailer';
 import {
   type FeedbackModerationStatus,
   sanitizePlainText,
@@ -352,14 +353,61 @@ async function maybeTranslateFreeTextToEnglish(params: {
   }
 }
 
-async function sendResendEmail(params: {
+async function sendNotificationEmail(params: {
   to: string;
   subject: string;
   text: string;
   html?: string;
 }): Promise<'sent' | 'not-configured' | 'failed'> {
+  const cleanTo = params.to.replace(/[\r\n]/g, '').trim();
+  if (!cleanTo) return 'failed';
+
+  const gmailUser = process.env.GMAIL_USER?.trim();
+  const gmailPass = process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, '').trim();
+  const smtpHost = process.env.SMTP_HOST?.trim();
+  const smtpPort = Number(process.env.SMTP_PORT?.trim() || '465');
+  const smtpUser = process.env.SMTP_USER?.trim();
+  const smtpPass = process.env.SMTP_PASS?.trim();
+  const smtpFrom = process.env.SMTP_FROM?.trim();
+
+  // 1. Try Gmail App Password or custom SMTP (free, delivers to owner + parents without domain verification)
+  if ((gmailUser && gmailPass) || (smtpHost && smtpUser && smtpPass)) {
+    try {
+      const transporter =
+        gmailUser && gmailPass
+          ? nodemailer.createTransport({
+              service: 'gmail',
+              auth: { user: gmailUser, pass: gmailPass },
+            })
+          : nodemailer.createTransport({
+              host: smtpHost,
+              port: Number.isFinite(smtpPort) ? smtpPort : 465,
+              secure: smtpPort === 465,
+              auth: { user: smtpUser, pass: smtpPass },
+            });
+
+      const senderAddress = smtpFrom || gmailUser || smtpUser || '';
+      await transporter.sendMail({
+        from: `Kayla Phonics <${senderAddress}>`,
+        to: cleanTo,
+        subject: params.subject,
+        text: params.text,
+        ...(params.html ? { html: params.html } : {}),
+      });
+      return 'sent';
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'SMTP error';
+      console.error(`[email] SMTP dispatch failed: ${msg}`);
+    }
+  }
+
+  // 2. Try Resend API fallback
   const resendKey = process.env.RESEND_API_KEY?.trim();
-  if (!resendKey) return 'not-configured';
+  if (!resendKey) {
+    return (gmailUser && gmailPass) || (smtpHost && smtpUser && smtpPass) ? 'failed' : 'not-configured';
+  }
+  const resendFrom =
+    process.env.RESEND_FROM_EMAIL?.trim() || 'Kayla Phonics <onboarding@resend.dev>';
   try {
     const payload: {
       from: string;
@@ -368,8 +416,8 @@ async function sendResendEmail(params: {
       text: string;
       html?: string;
     } = {
-      from: 'Kayla Phonics <onboarding@resend.dev>',
-      to: [params.to],
+      from: resendFrom,
+      to: [cleanTo],
       subject: params.subject,
       text: params.text,
     };
@@ -383,13 +431,21 @@ async function sendResendEmail(params: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(6000),
+      signal: AbortSignal.timeout(8000),
     });
-    return resendRes.ok ? 'sent' : 'failed';
-  } catch {
+    if (!resendRes.ok) {
+      console.error(`[email] Resend returned HTTP ${resendRes.status}`);
+      return 'failed';
+    }
+    return 'sent';
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Resend error';
+    console.error(`[email] Resend dispatch failed: ${msg}`);
     return 'failed';
   }
 }
+
+const sendResendEmail = sendNotificationEmail;
 
 export interface CreateAppOptions {
   dataDir?: string;

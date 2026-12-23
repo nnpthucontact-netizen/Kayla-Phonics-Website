@@ -71,6 +71,8 @@ export function createTownGroundTexture(maxAnisotropy: number): THREE.CanvasText
   drawSoftPatch(10, 6.5, 10.5, 8.2, '#F7B2C1', -0.12); // Garden of Feedback pink blossom lawn
   drawSoftPatch(-2, 5.5, 9.5, 7.5, '#A2E38C', 0.1); // Receptionist central meadow
   drawSoftPatch(15, -9, 10, 8, '#9CE084', 0.2); // Post Office clearing
+  drawSoftPatch(-25.5, -0.5, 6.2, 5.2, '#A7E290', -0.1); // West suburban Playground park
+  drawSoftPatch(26.2, 3.8, 6.4, 5.0, '#E9DFC4', 0.08); // East suburban Shop House courtyard
 
   // 3. Southwest sandy beach & vivid turquoise lagoon zone
   drawSoftPatch(-16, 14, 12.8, 10.8, '#EBC57A', -0.2);
@@ -172,6 +174,28 @@ export function createTownGroundTexture(maxAnisotropy: number): THREE.CanvasText
     [13.5, -0.5],
     [10.2, 3.2],
   ]);
+
+  // West suburban lane extending far out to Playground park
+  drawRoad(
+    [
+      [-14, 3.2],
+      [-19.2, 2.0],
+      [-25.5, -0.5],
+      [-31.2, -2.8],
+    ],
+    2.4
+  );
+
+  // East suburban lane extending far out to Shop House
+  drawRoad(
+    [
+      [18.5, 4.5],
+      [22.4, 4.3],
+      [26.2, 3.8],
+      [31.8, 2.4],
+    ],
+    2.4
+  );
 
   // Central Plaza circle paving
   drawSoftPatch(-1.8, 3.8, 4.4, 3.6, '#E4D8B9');

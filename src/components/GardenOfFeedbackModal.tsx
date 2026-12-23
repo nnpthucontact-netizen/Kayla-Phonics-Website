@@ -551,8 +551,10 @@ export const GardenOfFeedbackModal: React.FC<GardenOfFeedbackModalProps> = ({
       subtitle={gUi.subtitle}
       closeLabel={common.close}
       backToOverviewLabel={common.backToOverview}
-      accentBg="bg-[#EEF4E7]"
+      accentBg="bg-[#ECF4E6]"
       maxWidthClass="max-w-5xl"
+      watermarkVariant="garden"
+      theme="garden"
       headerExtra={
         <button
           type="button"

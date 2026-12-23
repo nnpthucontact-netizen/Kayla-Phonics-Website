@@ -732,6 +732,336 @@ export function createReceptionistPavilion(
 }
 
 // ============================================================================
+// 6. PLAYGROUND (Pastel Slide, Swings, Seesaw, Sandbox & Bunting Flags)
+// ============================================================================
+export function createPlayground(
+  shadowTex: THREE.Texture,
+  motionRig?: SceneMotionRig
+): THREE.Group {
+  const g = new THREE.Group();
+  addContactShadow(g, shadowTex, 7.6, 6.2, 0.3);
+
+  const grassPadMat = makeMat(0x9bd186, 0.92);
+  const sandMat = makeMat(0xf4deb0, 0.95);
+  const woodMat = makeMat(0xd9b382, 0.8);
+  const woodDarkMat = makeMat(0xb68652, 0.84);
+  const coralMat = makeMat(0xe67a63, 0.56);
+  const mintMat = makeMat(0x6db99c, 0.58);
+  const yellowMat = makeMat(0xf3c85b, 0.56);
+  const blueMat = makeMat(0x6ba7dc, 0.56);
+  const creamMat = makeMat(0xfff7e6, 0.82);
+
+  // Soft rounded turf clearing
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.6, 0.14, 24), grassPadMat);
+  pad.scale.set(1.12, 1, 0.92);
+  pad.position.y = 0.07;
+  g.add(pad);
+
+  // --- Wooden Slide Tower (left-back) ---
+  const slideGroup = new THREE.Group();
+  slideGroup.position.set(-1.55, 0.14, -0.55);
+  const towerLegs: [number, number][] = [
+    [-0.48, -0.45],
+    [0.48, -0.45],
+    [-0.48, 0.45],
+    [0.48, 0.45],
+  ];
+  towerLegs.forEach(([lx, lz]) => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.55, 0.14), woodDarkMat);
+    leg.position.set(lx, 0.775, lz);
+    slideGroup.add(leg);
+  });
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.12, 1.12), woodMat);
+  deck.position.y = 1.48;
+  slideGroup.add(deck);
+  // Roof canopy
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(0.95, 0.55, 4), coralMat);
+  roof.rotation.y = Math.PI / 4;
+  roof.position.y = 2.42;
+  slideGroup.add(roof);
+  towerLegs.forEach(([lx, lz]) => {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.75, 0.1), woodMat);
+    post.position.set(lx, 1.88, lz);
+    slideGroup.add(post);
+  });
+  // Slide chute descending forward
+  const chute = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.08, 1.9), yellowMat);
+  chute.position.set(0, 0.82, 1.12);
+  chute.rotation.x = 0.68;
+  slideGroup.add(chute);
+  const railGeo = new THREE.BoxGeometry(0.08, 0.2, 1.92);
+  const railL = new THREE.Mesh(railGeo, coralMat);
+  railL.position.set(-0.37, 0.9, 1.12);
+  railL.rotation.x = 0.68;
+  const railR = railL.clone();
+  railR.position.x = 0.37;
+  slideGroup.add(railL, railR);
+  // Cute back ladder
+  const ladder = new THREE.Mesh(new THREE.BoxGeometry(0.54, 1.55, 0.08), woodDarkMat);
+  ladder.position.set(0, 0.74, -0.78);
+  ladder.rotation.x = -0.35;
+  slideGroup.add(ladder);
+  g.add(slideGroup);
+
+  // --- Pastel Mint Swing Frame (right-back) ---
+  const swingGroup = new THREE.Group();
+  swingGroup.position.set(1.4, 0.14, -0.75);
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.35, 10), woodDarkMat);
+  bar.rotation.z = Math.PI / 2;
+  bar.position.y = 1.9;
+  swingGroup.add(bar);
+  [-1.02, 1.02].forEach((sx) => {
+    [-0.5, 0.5].forEach((sz) => {
+      const aLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 2.08, 8), mintMat);
+      aLeg.position.set(sx, 0.96, sz * 0.55);
+      aLeg.rotation.x = sz > 0 ? -0.26 : 0.26;
+      swingGroup.add(aLeg);
+    });
+  });
+  [-0.45, 0.45].forEach((seatX, idx) => {
+    const chainGeo = new THREE.CylinderGeometry(0.02, 0.02, 1.18, 6);
+    const cL = new THREE.Mesh(chainGeo, creamMat);
+    cL.position.set(seatX - 0.18, 1.3, 0);
+    const cR = cL.clone();
+    cR.position.x = seatX + 0.18;
+    const seat = new THREE.Mesh(
+      new THREE.BoxGeometry(0.46, 0.07, 0.26),
+      idx === 0 ? coralMat : blueMat
+    );
+    seat.position.set(seatX, 0.7, 0);
+    swingGroup.add(cL, cR, seat);
+  });
+  g.add(swingGroup);
+
+  // --- Sandbox (front-left) ---
+  const boxGroup = new THREE.Group();
+  boxGroup.position.set(-0.2, 0.14, 1.45);
+  const sandFrame = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.22, 1.35), woodMat);
+  sandFrame.position.y = 0.11;
+  const sandFill = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.2, 1.1), sandMat);
+  sandFill.position.y = 0.14;
+  const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.1, 0.22, 10), coralMat);
+  bucket.position.set(-0.32, 0.32, -0.05);
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), blueMat);
+  ball.position.set(0.34, 0.34, 0.14);
+  boxGroup.add(sandFrame, sandFill, bucket, ball);
+  g.add(boxGroup);
+
+  // --- Seesaw (front-right) ---
+  const seesawGroup = new THREE.Group();
+  seesawGroup.position.set(1.85, 0.14, 1.05);
+  seesawGroup.rotation.y = -0.32;
+  const fulcrum = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.42, 4), woodDarkMat);
+  fulcrum.rotation.y = Math.PI / 4;
+  fulcrum.position.y = 0.21;
+  const plank = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.08, 0.24), coralMat);
+  plank.position.y = 0.42;
+  plank.rotation.z = 0.16;
+  const handleL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, 0.18), yellowMat);
+  handleL.position.set(-0.62, 0.44, 0);
+  const handleR = handleL.clone();
+  handleR.position.set(0.62, 0.64, 0);
+  seesawGroup.add(fulcrum, plank, handleL, handleR);
+  g.add(seesawGroup);
+
+  // --- Festive Pastel Bunting Banner ---
+  const poleGeo = new THREE.CylinderGeometry(0.05, 0.06, 2.35, 8);
+  const poleL = new THREE.Mesh(poleGeo, woodDarkMat);
+  poleL.position.set(-2.55, 1.24, 0.55);
+  const poleR = poleL.clone();
+  poleR.position.set(2.55, 1.24, 0.45);
+  g.add(poleL, poleR);
+
+  const flagColors = [0xe67a63, 0xf3c85b, 0x6db99c, 0x6ba7dc, 0xe89eb0];
+  for (let i = 0; i < 7; i++) {
+    const t = i / 6;
+    const fx = THREE.MathUtils.lerp(-2.2, 2.2, t);
+    const fy = 2.25 - Math.sin(t * Math.PI) * 0.28;
+    const fz = THREE.MathUtils.lerp(0.55, 0.45, t);
+    const flag = new THREE.Mesh(
+      new THREE.ConeGeometry(0.14, 0.28, 3),
+      makeMat(flagColors[i % flagColors.length], 0.65)
+    );
+    flag.rotation.x = Math.PI;
+    flag.position.set(fx, fy, fz);
+    g.add(flag);
+    motionRig?.schoolFlags.push(flag);
+  }
+
+  // Tiny wooden shop-sign crate
+  const crate = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.32, 0.4), woodDarkMat);
+  crate.position.set(-2.0, 0.3, 1.35);
+  const crateTop = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.07, 0.44), creamMat);
+  crateTop.position.set(-2.0, 0.48, 1.35);
+  g.add(crate, crateTop);
+
+  setShadowFlags(g, true);
+  tagInteractive(g, 'landmarkId', 'playground');
+  return g;
+}
+
+// ============================================================================
+// 7. SHOP HOUSE — Tiệm Học Liệu (Striped Awning, Display Windows & Planters)
+// ============================================================================
+export function createShopHouse(
+  shadowTex: THREE.Texture,
+  motionRig?: SceneMotionRig
+): THREE.Group {
+  const g = new THREE.Group();
+  addContactShadow(g, shadowTex, 6.2, 5.4, 0.36);
+
+  const wallMat = makeMat(0xfff4e1, 0.86);
+  const trimWoodMat = makeMat(0x8e603b, 0.78);
+  const roofMat = makeMat(0xb8583e, 0.62);
+  const awningStripeA = makeMat(0xc86446, 0.66);
+  const awningStripeB = makeMat(0xfff5e4, 0.78);
+  const doorTealMat = makeMat(0x4b8786, 0.6);
+  const windowGlowMat = new THREE.MeshStandardMaterial({
+    color: 0xffe4a8,
+    emissive: 0xffc668,
+    emissiveIntensity: 0.48,
+    roughness: 0.35,
+  });
+  const baseMat = makeMat(0xd9ccb8, 0.9);
+  const potMat = makeMat(0xc2714f, 0.76);
+  const leafMat = makeMat(0x5f9952, 0.78);
+  const flowerLavMat = makeMat(0x9d7ec4, 0.65);
+  const flowerCreamMat = makeMat(0xfff8dc, 0.72);
+  const bookColors = [0xd45d4e, 0x4b82b8, 0x6ba662, 0xe8b44c, 0x9b6fa8];
+
+  // Cobblestone plinth
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.24, 4.0), baseMat);
+  plinth.position.y = 0.12;
+  g.add(plinth);
+
+  // Main plaster & timber body
+  const body = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.55, 3.2), wallMat);
+  body.position.y = 1.5;
+  g.add(body);
+
+  // Corner timber beams
+  [
+    [-2.18, -1.58],
+    [2.18, -1.58],
+    [-2.18, 1.58],
+    [2.18, 1.58],
+  ].forEach(([cx, cz]) => {
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.6, 0.18), trimWoodMat);
+    beam.position.set(cx, 1.5, cz);
+    g.add(beam);
+  });
+
+  // Gabled pitched terracotta roof
+  const roofL = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.22, 2.55), roofMat);
+  roofL.position.set(0, 3.25, -0.92);
+  roofL.rotation.x = -0.58;
+  const roofR = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.22, 2.55), roofMat);
+  roofR.position.set(0, 3.25, 0.92);
+  roofR.rotation.x = 0.58;
+  const ridge = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.2, 0.28), trimWoodMat);
+  ridge.position.set(0, 3.92, 0);
+  g.add(roofL, roofR, ridge);
+
+  // Gable end triangles (approximated with rotated square prisms)
+  const gableGeo = new THREE.CylinderGeometry(1.6, 1.6, 4.32, 3);
+  const gable = new THREE.Mesh(gableGeo, wallMat);
+  gable.rotation.z = Math.PI / 2;
+  gable.rotation.x = Math.PI / 2;
+  gable.scale.set(1.12, 0.72, 1);
+  gable.position.set(0, 2.86, 0);
+  g.add(gable);
+
+  // Striped cream-and-terracotta storefront awning (front z+)
+  const stripeCount = 9;
+  const awningW = 4.42;
+  const sw = awningW / stripeCount;
+  for (let i = 0; i < stripeCount; i++) {
+    const stripe = new THREE.Mesh(
+      new THREE.BoxGeometry(sw, 0.1, 1.25),
+      i % 2 === 0 ? awningStripeA : awningStripeB
+    );
+    stripe.position.set(-awningW / 2 + sw * (i + 0.5), 2.38, 2.02);
+    stripe.rotation.x = 0.42;
+    g.add(stripe);
+  }
+  // Tiny scalloped awning trim lip
+  const awningLip = new THREE.Mesh(new THREE.BoxGeometry(4.44, 0.12, 0.08), awningStripeA);
+  awningLip.position.set(0, 2.08, 2.58);
+  g.add(awningLip);
+
+  // Teal arched front door
+  const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.62, 0.12), trimWoodMat);
+  doorFrame.position.set(0, 1.04, 1.61);
+  const door = new THREE.Mesh(new THREE.BoxGeometry(0.78, 1.5, 0.1), doorTealMat);
+  door.position.set(0, 1.0, 1.64);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), makeMat(0xe5bd66, 0.35));
+  knob.position.set(0.24, 0.96, 1.72);
+  g.add(doorFrame, door, knob);
+
+  // Two glowing bookshop display windows with tiny stacked books
+  [-1.32, 1.32].forEach((wx, wIdx) => {
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.24, 0.12), trimWoodMat);
+    frame.position.set(wx, 1.26, 1.61);
+    const pane = new THREE.Mesh(new THREE.BoxGeometry(1.12, 1.06, 0.09), windowGlowMat);
+    pane.position.set(wx, 1.26, 1.64);
+    const sill = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.12, 0.34), trimWoodMat);
+    sill.position.set(wx, 0.64, 1.72);
+    g.add(frame, pane, sill);
+
+    // Colorful miniature book spines inside display window
+    for (let b = 0; b < 4; b++) {
+      const book = new THREE.Mesh(
+        new THREE.BoxGeometry(0.16, 0.32 + (b % 2) * 0.08, 0.14),
+        makeMat(bookColors[(b + wIdx * 2) % bookColors.length], 0.55)
+      );
+      book.position.set(wx - 0.3 + b * 0.2, 0.88, 1.7);
+      book.rotation.z = b === 3 ? -0.18 : 0;
+      g.add(book);
+    }
+  });
+
+  // Side hanging wooden signboard
+  const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08, 0.08), trimWoodMat);
+  bracket.position.set(2.42, 2.35, 1.3);
+  const signBoard = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.42, 0.08), awningStripeA);
+  signBoard.position.set(2.45, 2.08, 1.3);
+  g.add(bracket, signBoard);
+
+  // Warm doorstep flowerpots (lavender & daisies)
+  [
+    [-1.95, 1.98, true],
+    [-1.45, 2.08, false],
+    [1.45, 2.08, true],
+    [1.95, 1.98, false],
+  ].forEach(([px, pz, isLav]) => {
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.14, 0.28, 10), potMat);
+    pot.position.set(px as number, 0.28, pz as number);
+    const foliage = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), leafMat);
+    foliage.position.set(px as number, 0.5, pz as number);
+    const bloom = new THREE.Mesh(
+      new THREE.SphereGeometry(0.11, 7, 5),
+      isLav ? flowerLavMat : flowerCreamMat
+    );
+    bloom.position.set(px as number, 0.68, pz as number);
+    g.add(pot, foliage, bloom);
+    motionRig?.gardenBlooms.push(bloom);
+  });
+
+  // Gentle hanging lantern puff
+  const lantern = new THREE.Mesh(
+    new THREE.SphereGeometry(0.14, 10, 8),
+    windowGlowMat
+  );
+  lantern.position.set(0.68, 1.92, 1.96);
+  g.add(lantern);
+
+  g.rotation.y = -0.45;
+  setShadowFlags(g, true);
+  tagInteractive(g, 'landmarkId', 'shop-house');
+  return g;
+}
+
+// ============================================================================
 // DECORATIVE MINIATURE VILLAGE COTTAGES, BRIDGES, FENCES, LAGOON & PALMS
 // ============================================================================
 export function createMiniVillageCottage(

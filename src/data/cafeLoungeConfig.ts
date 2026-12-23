@@ -2,6 +2,7 @@ import type { LangCode } from './translations';
 
 export type CafeDrinkType =
   | 'latte'
+  | 'genmaicha'
   | 'matcha'
   | 'strawberry'
   | 'peach_tea'
@@ -18,7 +19,8 @@ export interface CafeDrinkOption {
 }
 
 export const CAFE_DRINK_OPTIONS: CafeDrinkOption[] = [
-  { id: 'latte', labelVi: 'Oat Latte ấm', labelEn: 'Warm Oat Latte', cupHex: '#F3E9D8', liquidHex: '#A67247', accentHex: '#7A5030' },
+  { id: 'latte', labelVi: 'Cà phê sữa tươi Oatmilk', labelEn: 'Oatmilk Iced Coffee', cupHex: '#F3E9D8', liquidHex: '#A67247', accentHex: '#7A5030' },
+  { id: 'genmaicha', labelVi: 'Trà Genmaicha ấm', labelEn: 'Warm Genmaicha Tea', cupHex: '#F2F0DF', liquidHex: '#9EB064', accentHex: '#637A38' },
   { id: 'matcha', labelVi: 'Matcha Kem Mây', labelEn: 'Cloud Matcha', cupHex: '#EEF5EB', liquidHex: '#6F9F5E', accentHex: '#466E38' },
   { id: 'strawberry', labelVi: 'Sữa Dâu Hồng', labelEn: 'Strawberry Milk', cupHex: '#FCEEEF', liquidHex: '#E38BA0', accentHex: '#BA5B73' },
   { id: 'peach_tea', labelVi: 'Trà Đào Cam Sả', labelEn: 'Peach Citrus Tea', cupHex: '#FDF2E6', liquidHex: '#E09250', accentHex: '#B66A29' },
@@ -27,7 +29,8 @@ export const CAFE_DRINK_OPTIONS: CafeDrinkOption[] = [
 ];
 
 export const CAFE_DRINK_LABELS: Record<CafeDrinkType, Record<LangCode, string>> = {
-  latte: { vi: 'Oat Latte ấm', en: 'Warm Oat Latte', ko: '따뜻한 오트 라떼', zh: '热燕麦拿铁', ja: 'ホットオーツラテ' },
+  latte: { vi: 'Cà phê sữa tươi Oatmilk', en: 'Oatmilk Iced Coffee', ko: '오트밀크 라떼 커피', zh: '燕麦鲜奶咖啡', ja: 'オーツミルクコーヒー' },
+  genmaicha: { vi: 'Trà Genmaicha ấm', en: 'Warm Genmaicha Tea', ko: '따뜻한 현미녹차 (겐마이차)', zh: '热玄米茶 (Genmaicha)', ja: '温かい玄米茶' },
   matcha: { vi: 'Matcha Kem Mây', en: 'Cloud Matcha', ko: '클라우드 말차', zh: '云朵抹茶', ja: 'クラウド抹茶' },
   strawberry: { vi: 'Sữa Dâu Hồng', en: 'Strawberry Milk', ko: '딸기 우유', zh: '草莓牛奶', ja: 'いちごミルク' },
   peach_tea: { vi: 'Trà Đào Cam Sả', en: 'Peach Citrus Tea', ko: '피치 시트러스 티', zh: '蜜桃柑橘茶', ja: 'ピーチシトラスティー' },

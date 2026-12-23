@@ -5,7 +5,9 @@ export type LandmarkId =
   | 'school-of-joy'
   | 'post-office'
   | 'garden-of-feedback'
-  | 'receptionist';
+  | 'receptionist'
+  | 'playground'
+  | 'shop-house';
 
 export type PlanId =
   | 'phonics-cvc'
@@ -121,6 +123,8 @@ export interface TownTranslation {
       'post-office': string;
       'garden-of-feedback': string;
       receptionist: string;
+      playground: string;
+      'shop-house': string;
       lagoon: string;
       inspiration: string;
     };
@@ -364,6 +368,8 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
         'post-office': 'Bưu Điện',
         'garden-of-feedback': 'Vườn Feedback',
         receptionist: 'Quầy Lễ Tân',
+        playground: 'Khu vui chơi',
+        'shop-house': 'Tiệm học liệu',
       },
     },
     map: {
@@ -382,6 +388,8 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
         'post-office': 'Thư tín học phí',
         'garden-of-feedback': 'Nông trại Feedback',
         receptionist: 'Đăng ký & Liên hệ',
+        playground: 'Góc dạo chơi thư giãn',
+        'shop-house': 'Shopee học cụ & sách',
       },
       lagoonSign: {
         title: 'Tiệm Cafe Gia Sư',
@@ -401,6 +409,8 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
         'post-office': 'Học phí',
         'garden-of-feedback': 'Feedback',
         receptionist: 'Đăng ký',
+        playground: 'Khu vui chơi',
+        'shop-house': 'Tiệm học liệu',
         lagoon: 'Tiệm Cafe',
         inspiration: 'Cảm hứng',
       },
@@ -492,7 +502,7 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
       },
       fullName: 'Kayla Phonics',
       nickname: 'Gia sư Tiếng Anh Mầm non & Tiểu học · ENTP',
-      bio: 'Mình là Kayla (MBTI: ENTP) — chuyên sâu về Phonics CVC cho trẻ mầm non và tiểu học, kết hợp dạy 1:1 cùng hơn 20 bộ học liệu Montessori song ngữ tự phát triển. Với nền tảng tư duy hệ thống từ bằng Cử nhân Tài chính – Ngân hàng (Chất lượng cao), tâm hồn ngôn ngữ từ lớp Chuyên Văn và sự nhanh nhạy sáng tạo của một ENTP, mỗi buổi học đều sinh động, logic, nhiều câu hỏi gợi mở và linh hoạt theo nhịp của từng bé.',
+      bio: 'Mình là Kayla (MBTI: ENTP) — chuyên sâu về Phonics CVC và Writing cho trẻ mầm non – tiểu học, kết hợp dạy 1:1 cùng hơn 20 bộ học liệu Montessori song ngữ tự phát triển. Với nền tảng tư duy hệ thống từ bằng Cử nhân Tài chính – Ngân hàng, trình độ tiếng Anh EF SET 4 kỹ năng C1 và sự nhanh nhạy sáng tạo của một ENTP, mỗi buổi học đều sinh động, logic, nhiều câu hỏi gợi mở và linh hoạt theo nhịp của từng bé.',
       metaLine: 'Vinhomes Grand Park (Q9) – The Vista An Phú (Q2) · 5km · Online',
       overviewCards: {
         whatIsTitle: 'Kayla Phonics là gì?',
@@ -516,25 +526,38 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
       ],
       credentials: [
         {
-          title: 'Cử nhân Tài chính - Ngân hàng (Chất lượng cao)',
-          period: '2019 – 2024',
+          title: 'EF SET English Certificate (4 kỹ năng · C1)',
+          period: 'Tiếng Anh',
           description:
-            'ĐH Kinh tế - Luật, ĐHQG TP.HCM · Xếp loại Khá (QH68202400429) · Cựu học sinh Chuyên Văn THPT Chuyên Lê Quý Đôn, Khánh Hòa.',
+            'Trình độ tiếng Anh EF SET 4 kỹ năng (Nghe – Nói – Đọc – Viết) đạt cấp độ C1.',
+        },
+        {
+          title: 'Cử nhân Tài chính – Ngân hàng',
+          period: '2019 – 2024',
+          description: 'Trường Đại học Kinh tế – Luật, ĐHQG TP.HCM.',
         },
         {
           title: 'SuperTeachers with AI',
           period: '05 – 10/2026',
           description:
-            'Chứng nhận hoàn thành chuỗi workshop ứng dụng AI trong giảng dạy bởi Đại sứ quán Hoa Kỳ tại Hà Nội & STEAM for Vietnam.',
+            'Chứng nhận hoàn thành chuỗi workshop ứng dụng AI trong giảng dạy bởi Đại sứ quán Hoa Kỳ tại TP. Hồ Chí Minh & STEAM for Vietnam.',
         },
         {
           title: 'Điều phối cộng đồng & Sự kiện giáo dục',
           period: '2022 – 2025',
           description:
-            "Local Coordinator – World Cleanup Day 2025 (Let's Do It! Vietnam) · Tình nguyện viên & Phiên dịch Capstone Vietnam 2022 · Giấy khen Bí thư Chi đoàn 12 Văn.",
+            "Local Coordinator – World Cleanup Day 2025 (Let's Do It! Vietnam) · Tình nguyện viên & Phiên dịch Capstone Vietnam 2022.",
         },
       ],
       journey: [
+        {
+          id: 'coremath-writing',
+          period: '10/12/2026 – Hiện tại',
+          role: 'Giáo viên dạy Writing Online',
+          place: 'Coremath Academy',
+          summary:
+            'Giảng dạy các lớp Writing trực tuyến cho học viên tại Coremath Academy, hướng dẫn tư duy cấu trúc câu, tổ chức đoạn văn và diễn đạt tiếng Anh mạch lạc.',
+        },
         {
           id: 'annateca',
           period: '12/2024 – Hiện tại',
@@ -818,8 +841,8 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
       highlightsTitle: 'Chuyên môn & Kinh nghiệm đã xác minh',
       highlights: [
         '1,300+ giờ giảng dạy & mentor; 500+ giờ dạy & thiết kế học liệu Montessori tại Annateca.',
-        'Chứng nhận SuperTeachers with AI (Đại sứ quán Hoa Kỳ tại Hà Nội & STEAM for Vietnam).',
-        'Cử nhân Tài chính – Ngân hàng (Chất lượng cao, ĐH Kinh tế - Luật ĐHQG TP.HCM); Chuyên Văn Lê Quý Đôn.',
+        'Chứng nhận SuperTeachers with AI (Đại sứ quán Hoa Kỳ tại TP. Hồ Chí Minh & STEAM for Vietnam).',
+        'Giáo viên Writing Online tại Coremath Academy (từ 10/12/2026) · EF SET 4 kỹ năng C1 · Cử nhân Tài chính – Ngân hàng (ĐH Kinh tế - Luật, ĐHQG TP.HCM).',
       ],
       addTutorBtn: 'Thêm liên kết gia sư đối tác',
       addTutorTitle: 'Thêm hồ sơ gia sư đối tác thực tế vào hồ',
@@ -880,6 +903,8 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
         'post-office': 'Post Office',
         'garden-of-feedback': 'Garden of Feedback',
         receptionist: 'Receptionist',
+        playground: 'Playground',
+        'shop-house': 'Shop House',
       },
     },
     map: {
@@ -898,6 +923,8 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
         'post-office': 'Tuition comparison',
         'garden-of-feedback': 'Verified Parent Feedback',
         receptionist: 'Book Trial & Contact',
+        playground: 'Peaceful Town Park',
+        'shop-house': 'Shopee Books & Toys',
       },
       lagoonSign: {
         title: 'Tutor Profiles',
@@ -917,6 +944,8 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
         'post-office': 'Pricing',
         'garden-of-feedback': 'Feedback',
         receptionist: 'Register',
+        playground: 'Playground',
+        'shop-house': 'Shop House',
         lagoon: 'Tutors',
         inspiration: 'Inspiration',
       },
@@ -1008,7 +1037,7 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
       },
       fullName: 'Kayla Phonics',
       nickname: 'Preschool & Primary English Tutor · ENTP',
-      bio: 'I’m Kayla (MBTI: ENTP) — specializing in CVC Phonics and 1:1 English tutoring for preschool and primary learners, enriched by 20+ bilingual Montessori sets developed in-house. Combining structured systems-thinking from my Finance & Banking degree, a Literature background, and ENTP curiosity & agility, my lessons are lively, engaging, logical, and creatively adapted to each child.',
+      bio: 'I’m Kayla (MBTI: ENTP) — specializing in CVC Phonics, Writing, and 1:1 English tutoring for preschool and primary learners, enriched by 20+ bilingual Montessori sets developed in-house. Combining structured systems-thinking from my Finance & Banking degree, EF SET 4-skill C1 English proficiency, and ENTP curiosity & agility, my lessons are lively, engaging, logical, and creatively adapted to each child.',
       metaLine: 'Vinhomes Grand Park (D9) – The Vista An Phú (D2) · 5km · Online',
       overviewCards: {
         whatIsTitle: 'What is Kayla Phonics?',
@@ -1032,25 +1061,37 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
       ],
       credentials: [
         {
-          title: 'B.Bus. Finance & Banking (High-Quality)',
+          title: 'EF SET English Certificate (4 Skills · C1)',
+          period: 'English Proficiency',
+          description: 'EF SET 4-skills assessment (Listening, Speaking, Reading & Writing) at C1 level.',
+        },
+        {
+          title: 'B.Bus. Finance & Banking',
           period: '2019 – 2024',
-          description:
-            'University of Economics and Law, VNU-HCM · Classification: Good (QH68202400429) · Literature Major at Le Quy Don High School for the Gifted.',
+          description: 'University of Economics and Law, VNU-HCM.',
         },
         {
           title: 'SuperTeachers with AI',
           period: '05 – 10/2026',
           description:
-            'Certificate of Completion by the U.S. Embassy in Hanoi & STEAM for Vietnam.',
+            'Certificate of Completion by the U.S. Embassy in Ho Chi Minh City & STEAM for Vietnam.',
         },
         {
           title: 'Community Leadership & Education Events',
           period: '2022 – 2025',
           description:
-            "Local Coordinator – World Cleanup Day 2025 (Let's Do It! Vietnam) · Event Interpreter & Volunteer at Capstone Vietnam 2022 · Youth Union Secretary Award.",
+            "Local Coordinator – World Cleanup Day 2025 (Let's Do It! Vietnam) · Event Interpreter & Volunteer at Capstone Vietnam 2022.",
         },
       ],
       journey: [
+        {
+          id: 'coremath-writing',
+          period: '10/12/2026 – Present',
+          role: 'Online Writing Teacher',
+          place: 'Coremath Academy',
+          summary:
+            'Teaching online Writing classes at Coremath Academy, guiding students in sentence craft, paragraph structure, and clear academic expression.',
+        },
         {
           id: 'annateca',
           period: '12/2024 – Present',
@@ -1334,8 +1375,8 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
       highlightsTitle: 'Verified Qualifications & Experience',
       highlights: [
         '1,300+ teaching & mentoring hours; 500+ hours teaching & designing Montessori materials at Annateca.',
-        'SuperTeachers with AI Certificate (U.S. Embassy Hanoi & STEAM for Vietnam).',
-        'B.Bus. Finance & Banking (High-Quality, UEL VNU-HCM); Literature Major at Le Quy Don Gifted High School.',
+        'SuperTeachers with AI Certificate (U.S. Embassy Ho Chi Minh City & STEAM for Vietnam).',
+        'Online Writing Teacher at Coremath Academy (since 10/12/2026) · EF SET 4-Skills C1 · B.Bus. Finance & Banking (UEL VNU-HCM).',
       ],
       addTutorBtn: 'Add Partner Tutor Link',
       addTutorTitle: 'Add a Verified Partner Educator',
@@ -1396,6 +1437,8 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
         'post-office': '우체국',
         'garden-of-feedback': '후기 농장',
         receptionist: '안내 데스크',
+        playground: '놀이터',
+        'shop-house': '교재 상점',
       },
     },
     map: {
@@ -1414,6 +1457,8 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
         'post-office': '수강료 비교',
         'garden-of-feedback': '실제 학부모 후기',
         receptionist: '체험 신청 & 연락',
+        playground: '마을 쉼터 공원',
+        'shop-house': 'Shopee 교구 · 도서',
       },
       lagoonSign: {
         title: '튜터 프로필',
@@ -1433,6 +1478,8 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
         'post-office': '수강료',
         'garden-of-feedback': '후기',
         receptionist: '신청하기',
+        playground: '놀이터',
+        'shop-house': '교재 상점',
         lagoon: '선생님',
         inspiration: '영감 노트',
       },
@@ -1524,7 +1571,7 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
       },
       fullName: 'Kayla Phonics',
       nickname: '유아·초등 영어 튜터 · ENTP',
-      bio: 'ENTP 성향의 Kayla Phonics는 유아 및 초등학생을 대상으로 CVC 파닉스와 자체 개발한 20여 종의 이중언어 몬테소리 교구 1:1 수업을 진행합니다. 금융·은행학 학사의 체계적인 사고, 문학 특목고 배경, 호기심 넘치는 창의적 에너지를 결합해 흥미롭고 탄탄한 수업을 만듭니다.',
+      bio: 'ENTP 성향의 Kayla Phonics는 유아 및 초등학생을 대상으로 CVC 파닉스, 라이팅, 자체 개발한 20여 종의 이중언어 몬테소리 교구 1:1 수업을 진행합니다. 금융·은행학 학사의 체계적인 사고, EF SET 4대 영역 C1 영어 실력, 호기심 넘치는 창의적 에너지를 결합해 흥미롭고 탄탄한 수업을 만듭니다.',
       metaLine: '빈홈 그랜드 파크(9군) – 더 비스타 안푸(2군) · 반경 5km · 온라인',
       overviewCards: {
         whatIsTitle: 'Kayla Phonics란?',
@@ -1548,14 +1595,19 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
       ],
       credentials: [
         {
+          title: 'EF SET 영어 인증 (4대 영역 · C1)',
+          period: '영어 능력',
+          description: 'EF SET 듣기·말하기·읽기·쓰기 4대 영역 C1 등급.',
+        },
+        {
           title: '베트남국립대 경제법학대(UEL) 금융·은행학 학사',
           period: '2019 – 2024',
-          description: '우수(Good) 등급 졸업(QH68202400429) · 칸호아 레꾸이돈 영재고 문학 전공.',
+          description: '베트남국립대 경제법학대(UEL) 졸업.',
         },
         {
           title: 'SuperTeachers with AI',
           period: '05 – 10/2026',
-          description: '주베트남 미국대사관 & STEAM for Vietnam AI 교사 워크숍 수료증.',
+          description: '호치민 미국대사관 & STEAM for Vietnam AI 교사 워크숍 수료증.',
         },
         {
           title: '커뮤니티 & 교육 행사 코디네이터',
@@ -1564,6 +1616,13 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
         },
       ],
       journey: [
+        {
+          id: 'coremath-writing',
+          period: '2026.12.10 – 현재',
+          role: '온라인 라이팅 교사',
+          place: 'Coremath Academy',
+          summary: 'Coremath Academy 온라인 라이팅 수업을 맡아 문장 구성, 문단 전개 및 논리적인 영어 글쓰기를 지도하고 있습니다.',
+        },
         {
           id: 'annateca',
           period: '12/2024 – 현재',
@@ -1815,8 +1874,8 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
       highlightsTitle: '검증된 자격 및 경력',
       highlights: [
         '누적 1,300+시간 강의·멘토링; Annateca에서 500+시간 강의 및 몬테소리 교구 개발.',
-        'SuperTeachers with AI 수료증 (주베트남 미국대사관 & STEAM for Vietnam).',
-        '베트남국립대 UEL 금융·은행학(우수반) 학사; 레꾸이돈 영재고 문학 전공.',
+        'SuperTeachers with AI 수료증 (호치민 미국대사관 & STEAM for Vietnam).',
+        'Coremath Academy 온라인 라이팅 교사 (2026.12.10~) · EF SET 4대 영역 C1 · 베트남국립대 UEL 금융·은행학 학사.',
       ],
       addTutorBtn: '실제 파트너 튜터 추가',
       addTutorTitle: '검증된 파트너 교사 추가하기',
@@ -1876,6 +1935,8 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
         'post-office': '小镇邮局',
         'garden-of-feedback': '反馈菜园',
         receptionist: '接待前台',
+        playground: '游乐场',
+        'shop-house': '教具小铺',
       },
     },
     map: {
@@ -1894,6 +1955,8 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
         'post-office': '学费明细对比',
         'garden-of-feedback': '真实家长 Feedback',
         receptionist: '试听预约与联系',
+        playground: '小镇休闲公园',
+        'shop-house': 'Shopee 绘本与教具',
       },
       lagoonSign: {
         title: '导师档案',
@@ -1913,6 +1976,8 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
         'post-office': '学费',
         'garden-of-feedback': 'Feedback',
         receptionist: '立即预约',
+        playground: '游乐场',
+        'shop-house': '教具小铺',
         lagoon: '导师档案',
         inspiration: '灵感专栏',
       },
@@ -2004,7 +2069,7 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
       },
       fullName: 'Kayla Phonics',
       nickname: '学前及小学英语导师 · ENTP',
-      bio: '我是 ENTP 性格的 Kayla Phonics，专注于幼儿及小学阶段的 CVC 自然拼读与 1对1 英语教学，并结合自主研发的 20 多套双语蒙台梭利教具。将金融与银行学的结构化思维、文学功底与活泼创意融合在一起，让每节课充满好奇心与效率。',
+      bio: '我是 ENTP 性格的 Kayla Phonics，专注于幼儿及小学阶段的 CVC 自然拼读、Writing 写作与 1对1 英语教学，并结合自主研发的 20 多套双语蒙台梭利教具。将金融与银行学的结构化思维、EF SET 四项技能 C1 英语水平与活泼创意融合在一起，让每节课充满好奇心与效率。',
       metaLine: 'Vinhomes Grand Park(9郡) – The Vista An Phú(2郡) · 5公里 · 线上',
       overviewCards: {
         whatIsTitle: 'Kayla Phonics 是什么？',
@@ -2028,14 +2093,19 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
       ],
       credentials: [
         {
+          title: 'EF SET 英语认证（4项技能 · C1）',
+          period: '英语水平',
+          description: 'EF SET 听说读写四项技能达到 C1 级别。',
+        },
+        {
           title: '越南国家大学经济与法律大学 金融与银行学士',
           period: '2019 – 2024',
-          description: '高质量项目优良毕业（QH68202400429）· 庆和省黎贵惇重点高中文学班毕业。',
+          description: '越南国家大学经济与法律大学 (UEL) 毕业。',
         },
         {
           title: 'SuperTeachers with AI',
           period: '05 – 10/2026',
-          description: '美国驻河内大使馆与 STEAM for Vietnam 联合颁发的 AI 教师工作坊结业证书。',
+          description: '美国驻胡志明市大使馆与 STEAM for Vietnam 联合颁发的 AI 教师工作坊结业证书。',
         },
         {
           title: '社区协调与教育公益活动',
@@ -2044,6 +2114,13 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
         },
       ],
       journey: [
+        {
+          id: 'coremath-writing',
+          period: '2026/12/10 – 至今',
+          role: '线上 Writing 写作教师',
+          place: 'Coremath Academy',
+          summary: '担任 Coremath Academy 线上 Writing 课程教师，指导学生构建句子逻辑、段落结构与清晰的英语表达。',
+        },
         {
           id: 'annateca',
           period: '12/2024 – 至今',
@@ -2295,8 +2372,8 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
       highlightsTitle: '已核实专业资质与教学经历',
       highlights: [
         '1,300+ 小时教学与辅导经验；在 Annateca 累计 500+ 小时授课并研发蒙氏教具。',
-        'SuperTeachers with AI 结业证书（美国驻河内大使馆 & STEAM for Vietnam）。',
-        '越南国家大学经济与法律大学金融银行学士（优良）；庆和省黎贵惇重点高中文学班毕业。',
+        'SuperTeachers with AI 结业证书（美国驻胡志明市大使馆 & STEAM for Vietnam）。',
+        'Coremath Academy 线上 Writing 教师（2026/12/10 起）· EF SET 四技能 C1 · 越南国家大学经济与法律大学金融银行学士。',
       ],
       addTutorBtn: '添加真实伙伴导师',
       addTutorTitle: '添加经核实的伙伴导师链接',
@@ -2356,6 +2433,8 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
         'post-office': '町の郵便局',
         'garden-of-feedback': '声の菜園',
         receptionist: '受付案内所',
+        playground: 'プレイグラウンド',
+        'shop-house': '教材ショップ',
       },
     },
     map: {
@@ -2374,6 +2453,8 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
         'post-office': '受講料の比較表',
         'garden-of-feedback': '保護者のFeedback',
         receptionist: '体験申込・お問合せ',
+        playground: '憩いの公園',
+        'shop-house': 'Shopee 絵本・教材',
       },
       lagoonSign: {
         title: '講師プロフィール',
@@ -2393,6 +2474,8 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
         'post-office': '受講料',
         'garden-of-feedback': 'Feedback',
         receptionist: '体験申込',
+        playground: 'プレイグラウンド',
+        'shop-house': '教材ショップ',
         lagoon: '講師紹介',
         inspiration: 'ヒント',
       },
@@ -2484,7 +2567,7 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
       },
       fullName: 'Kayla Phonics',
       nickname: '幼児・小学生英語チューター · ENTP',
-      bio: 'ENTPタイプの Kayla Phonics です。幼児から小学生を対象に、CVCフォニックスと自作の20種以上のバイリンガル・モンテッソーリ教具を用いた1対1レッスンを行っています。体系的な思考力と好奇心あふれるアイデアで、楽しくテンポの良いレッスンをお届けします。',
+      bio: 'ENTPタイプの Kayla Phonics です。幼児から小学生を対象に、CVCフォニックス・ライティングと自作の20種以上のバイリンガル・モンテッソーリ教具を用いた1対1レッスンを行っています。体系的な思考力と EF SET 4技能 C1 の英語力、好奇心あふれるアイデアで、楽しくテンポの良いレッスンをお届けします。',
       metaLine: 'Vinhomes Grand Park(9区) – The Vista An Phú(2区) · 半径5km · オンライン',
       overviewCards: {
         whatIsTitle: 'Kayla Phonicsとは？',
@@ -2508,14 +2591,19 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
       ],
       credentials: [
         {
-          title: 'ベトナム国家大学経済法科大学 金融・銀行学学士（優秀課程）',
+          title: 'EF SET 英語認定（4技能 · C1）',
+          period: '英語力',
+          description: 'EF SET 聴く・話す・読む・書くの4技能で C1 レベル取得。',
+        },
+        {
+          title: 'ベトナム国家大学経済法科大学 金融・銀行学学士',
           period: '2019 – 2024',
-          description: '成績優等卒業（QH68202400429）· レ・クイ・ドン英才高校文学専攻卒。',
+          description: 'ベトナム国家大学経済法科大学（UEL）卒。',
         },
         {
           title: 'SuperTeachers with AI',
           period: '05 – 10/2026',
-          description: '駐ベトナム米国大使館 & STEAM for Vietnam によるAI教育ワークショップ修了証。',
+          description: 'ホーチミン米国大使館 & STEAM for Vietnam によるAI教育ワークショップ修了証。',
         },
         {
           title: '教育イベント・コミュニティ運営',
@@ -2524,6 +2612,13 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
         },
       ],
       journey: [
+        {
+          id: 'coremath-writing',
+          period: '2026/12/10 – 現在',
+          role: 'オンライン・ライティング講師',
+          place: 'Coremath Academy',
+          summary: 'Coremath Academy にてオンラインのライティング授業を担当し、文の組み立てから段落構成まで丁寧に指導しています。',
+        },
         {
           id: 'annateca',
           period: '12/2024 – 現在',
@@ -2775,8 +2870,8 @@ export const TOWN_TRANSLATIONS: Record<LangCode, TownTranslation> = {
       highlightsTitle: '確認済みの資格・指導実績',
       highlights: [
         '累計1,300+時間の指導・メンタリング実績；Annatecaにて500+時間指導＆教材開発。',
-        'SuperTeachers with AI 修了証（駐ベトナム米国大使館 & STEAM for Vietnam）。',
-        'ベトナム国家大学経済法科大学 金融・銀行学学士（優秀課程）；レ・クイ・ドン英才高校文学専攻。',
+        'SuperTeachers with AI 修了証（ホーチミン米国大使館 & STEAM for Vietnam）。',
+        'Coremath Academy オンライン・ライティング講師（2026/12/10〜）· EF SET 4技能 C1 · ベトナム国家大学経済法科大学 金融・銀行学学士。',
       ],
       addTutorBtn: 'パートナー講師を追加',
       addTutorTitle: '実在するパートナー講師を登録する',

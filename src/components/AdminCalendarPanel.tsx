@@ -296,11 +296,26 @@ export const AdminCalendarPanel: React.FC<AdminCalendarPanelProps> = ({
       });
     } catch (err) {
       setSyncStatus('error');
-      setFeedbackMsg(
-        err instanceof Error
-          ? err.message
-          : 'Google sign-in was cancelled or blocked. Please allow pop-ups and grant Calendar permission.'
-      );
+      const code =
+        err && typeof err === 'object' && 'code' in err
+          ? String((err as { code?: unknown }).code ?? '')
+          : '';
+      const rawMsg = err instanceof Error ? err.message : '';
+      const host = typeof window !== 'undefined' ? window.location.hostname : '';
+      if (code === 'auth/unauthorized-domain' || rawMsg.includes('unauthorized-domain')) {
+        setFeedbackMsg(
+          `Domain "${host}" is not authorized in Firebase Authentication yet. Add "${host}" under Firebase Console → Authentication → Settings → Authorized domains, then try again.`
+        );
+      } else if (code === 'auth/popup-blocked' || rawMsg.includes('popup-blocked')) {
+        setFeedbackMsg('Pop-up was blocked by your browser. Allow pop-ups for this site and try again.');
+      } else if (code === 'auth/popup-closed-by-user') {
+        setFeedbackMsg('Google sign-in window was closed before completing authorization.');
+      } else {
+        setFeedbackMsg(
+          rawMsg ||
+            'Google sign-in was cancelled or blocked. Please allow pop-ups and grant Calendar permission.'
+        );
+      }
     } finally {
       setBusy(false);
     }
