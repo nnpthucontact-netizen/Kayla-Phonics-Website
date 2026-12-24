@@ -886,37 +886,34 @@ export const TownMap: React.FC<TownMapProps> = ({
         }
       }
 
-      // 2. Lagoon whale + 3 companion fish + ripples
-      const whaleTheta = animElapsed * 0.15;
-      const wx = whale.center.x + Math.cos(whaleTheta) * whale.radiusX;
-      const wz = whale.center.z + Math.sin(whaleTheta) * whale.radiusZ;
-      const whaleNext = whaleTheta + 0.06;
-      const wnx = whale.center.x + Math.cos(whaleNext) * whale.radiusX;
-      const wnz = whale.center.z + Math.sin(whaleNext) * whale.radiusZ;
-      whale.group.position.set(wx, whale.center.y + Math.sin(animElapsed * 1.1) * 0.09, wz);
-      whale.group.rotation.y = Math.atan2(wnx - wx, wnz - wz);
-      whale.tail.rotation.x = Math.sin(animElapsed * 2.4) * 0.16;
-      const spoutScale = 0.86 + Math.abs(Math.sin(animElapsed * 1.6)) * 0.28;
-      whale.spout.scale.set(spoutScale, spoutScale, spoutScale);
+      // 2. Lagoon whale + 3 companion fish + ripples (kept calm and still)
+      const wx = whale.center.x + Math.cos(0.45) * whale.radiusX;
+      const wz = whale.center.z + Math.sin(0.45) * whale.radiusZ;
+      whale.group.position.set(wx, whale.center.y, wz);
+      whale.group.rotation.y = Math.atan2(
+        Math.cos(0.51) * whale.radiusX - Math.cos(0.45) * whale.radiusX,
+        Math.sin(0.51) * whale.radiusZ - Math.sin(0.45) * whale.radiusZ
+      );
+      whale.tail.rotation.x = 0;
+      whale.spout.scale.set(0.95, 0.95, 0.95);
 
       for (let i = 0; i < lagoonFish.length; i++) {
         const fish = lagoonFish[i];
-        const ft = animElapsed * fish.speed + fish.phase;
+        const ft = fish.phase;
         const fx = fish.center.x + Math.cos(ft) * fish.radiusX;
         const fz = fish.center.z + Math.sin(ft) * fish.radiusZ;
         const nextDt = fish.speed >= 0 ? 0.06 : -0.06;
         const fnx = fish.center.x + Math.cos(ft + nextDt) * fish.radiusX;
         const fnz = fish.center.z + Math.sin(ft + nextDt) * fish.radiusZ;
-        fish.group.position.set(fx, 0.08 + Math.sin(animElapsed * 1.4 + i) * 0.05, fz);
+        fish.group.position.set(fx, 0.08, fz);
         fish.group.rotation.y = Math.atan2(fnx - fx, fnz - fz);
-        fish.tail.rotation.y = Math.sin(animElapsed * 4.2 + i * 2.1) * 0.22;
+        fish.tail.rotation.y = 0;
       }
 
       for (let i = 0; i < motionRig.waterRings.length; i++) {
         const ring = motionRig.waterRings[i] as THREE.Mesh;
-        const p = (animElapsed * 0.2 + (ring.userData.phase || 0)) % 1;
-        ring.scale.setScalar(0.75 + p * 1.35);
-        (ring.material as THREE.MeshStandardMaterial).opacity = (1 - p) * 0.45;
+        ring.scale.setScalar(1.0 + i * 0.12);
+        (ring.material as THREE.MeshStandardMaterial).opacity = 0.25;
       }
 
       // 3. Butterflies over Garden of Feedback

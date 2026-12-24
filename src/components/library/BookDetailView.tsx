@@ -32,6 +32,7 @@ import {
   getUnitsForLevel,
   resolveBookCoverUrl,
 } from '../../utils/bookLibrary';
+import { isOxfordReadingTreeLevel, OxfordReadingTreeCover } from './OxfordReadingTreeCover';
 
 interface BookDetailViewProps {
   catalog: BookLibraryCatalog;
@@ -219,6 +220,10 @@ export const BookDetailView: React.FC<BookDetailViewProps> = ({
                         className="max-h-[258px] w-auto max-w-[152px] rounded-[6px] border border-[#D4C7B0] bg-white object-contain shadow-[0_18px_32px_-10px_rgba(32,44,30,0.28)] transition-transform duration-200 group-hover:-translate-y-1"
                       />
                     </button>
+                  </div>
+                ) : isOxfordReadingTreeLevel(level.id) ? (
+                  <div className="relative z-10 flex flex-col items-center">
+                    <OxfordReadingTreeCover levelId={level.id} size="detail" />
                   </div>
                 ) : showRealCover ? (
                   <button

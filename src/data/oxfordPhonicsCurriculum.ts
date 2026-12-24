@@ -168,7 +168,7 @@ export const OXFORD_PHONICS_CURRICULUM: Record<ValidLangCode, OxfordCurriculumLo
       backToTown: 'Quay về thị trấn',
       galleryHeading: 'Explore Our Phonics Journey',
       gallerySubtitle: 'Năm cấp độ Oxford Phonics World 1–5 · Một hành trình đọc tiếng Anh dịu dàng',
-      tabBooksGallery: 'Thư viện học liệu Oxford 1–5',
+      tabBooksGallery: 'Thư viện Oxford 1–5',
       tabRoadmap: 'Lộ trình Phonics',
       tabLearningPaths: '5 Chương trình học',
       skipRevealBtn: 'Bỏ qua hiệu ứng',

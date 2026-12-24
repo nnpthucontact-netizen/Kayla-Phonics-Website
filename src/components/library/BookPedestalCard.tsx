@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowRight, BookOpen, ExternalLink, ImagePlus, ShoppingBag } from 'lucide-react';
 import type { BookLibraryUiBundle } from '../../data/bookLibraryUi';
 import type { BookLevelDisplayEntry } from '../../utils/bookLibrary';
+import { isOxfordReadingTreeLevel, OxfordReadingTreeCover } from './OxfordReadingTreeCover';
 
 interface BookPedestalCardProps {
   entry: BookLevelDisplayEntry;
@@ -35,32 +36,33 @@ export const BookPedestalCard: React.FC<BookPedestalCardProps> = ({
   return (
     <article
       data-testid={`book-pedestal-card-${level.id}`}
-      className="group flex h-full w-full min-w-[264px] max-w-[300px] shrink-0 flex-col rounded-2xl border border-[#DDD2BE] bg-[#FFFDF9] p-4 text-left shadow-[0_2px_10px_rgba(47,62,45,0.05)] transition-all duration-200 hover:border-[#7CA678]/70 hover:shadow-[0_12px_28px_rgba(47,62,45,0.1)]"
+      className="group flex h-full w-full min-w-0 max-w-full flex-col rounded-2xl border border-[#D4E3E8] bg-white p-3.5 text-left shadow-[0_4px_16px_rgba(32,72,88,0.06)] transition-all duration-200 hover:border-[#5EA4C6] hover:shadow-[0_14px_30px_rgba(32,72,88,0.12)] sm:min-w-[264px] sm:max-w-[300px] sm:shrink-0 sm:p-4"
     >
       {/* Interactive Stage + Book Metadata button (never nests <a> inside <button>) */}
       <button
         type="button"
         onClick={() => onSelect(level.id)}
-        className="flex flex-1 flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4E7B4C] rounded-xl cursor-pointer"
+        className="flex flex-1 min-w-0 flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A84A8] rounded-xl cursor-pointer"
       >
-        {/* Museum Exhibition Pedestal Stage (Flat front-facing 2D cover(s) over circular disc) */}
+        {/* Airy Pastel Gallery Stage (Flat front-facing 2D cover(s) floating over soft pastel oval) */}
         <div
-          className="relative flex h-[252px] w-full flex-col items-center justify-end overflow-hidden rounded-xl border border-[#EFE6D5] px-3 pb-4 pt-5"
+          className="relative flex h-[236px] w-full flex-col items-center justify-end overflow-hidden rounded-xl border border-[#E2EEF2] px-3 pb-4 pt-5 sm:h-[248px]"
           style={{
-            background:
-              'radial-gradient(circle at 50% 35%, #FFFFFF 0%, #FAF5EA 68%, #F1E9D8 100%)',
+            background: `radial-gradient(circle at 50% 30%, #FFFFFF 0%, ${level.soft_tint_hex || '#EEF6FA'} 78%, #E4F0F4 100%)`,
           }}
         >
-          {/* Subtle gallery lighting halo */}
-          <div
-            className="pointer-events-none absolute inset-x-5 top-3 h-28 rounded-full opacity-55 blur-xl"
-            style={{ backgroundColor: level.soft_tint_hex || '#F4F8F2' }}
+          {/* Decorative corner accent bar */}
+          <span
             aria-hidden="true"
+            className="pointer-events-none absolute left-3 top-3 h-1.5 w-8 rounded-full opacity-75"
+            style={{ backgroundColor: level.accent_color_hex || series.accent_color_hex || '#3A84A8' }}
           />
 
-          {/* Upright 2D Real Cover Container */}
-          <div className="relative z-10 flex flex-1 w-full items-end justify-center pb-0.5 transition-transform duration-200 ease-out group-hover:-translate-y-1.5">
-            {showRealCover && showCompanionCover ? (
+          {/* Upright 2D Cover Container */}
+          <div className="relative z-10 flex w-full flex-1 items-end justify-center pb-1 transition-transform duration-200 ease-out group-hover:-translate-y-1.5">
+            {isOxfordReadingTreeLevel(level.id) ? (
+              <OxfordReadingTreeCover levelId={level.id} size="card" />
+            ) : showRealCover && showCompanionCover ? (
               <div className="flex items-end justify-center gap-2">
                 <div className="flex flex-col items-center">
                   <img
@@ -70,7 +72,7 @@ export const BookPedestalCard: React.FC<BookPedestalCardProps> = ({
                     referrerPolicy="no-referrer"
                     onError={() => setImgError(true)}
                     data-testid={`book-cover-img-${level.id}`}
-                    className="h-[176px] w-auto max-w-[116px] rounded-[4px] border border-[#D8CCB7]/80 bg-white object-contain shadow-[0_14px_22px_-8px_rgba(32,44,30,0.34)]"
+                    className="h-[168px] w-auto max-w-[106px] rounded-[6px] border border-white bg-white object-contain shadow-[0_14px_24px_-8px_rgba(24,56,68,0.3)] sm:h-[176px] sm:max-w-[116px]"
                   />
                 </div>
                 <div className="flex flex-col items-center">
@@ -81,7 +83,7 @@ export const BookPedestalCard: React.FC<BookPedestalCardProps> = ({
                     referrerPolicy="no-referrer"
                     onError={() => setCompanionError(true)}
                     data-testid={`book-companion-cover-img-${level.id}`}
-                    className="h-[164px] w-auto max-w-[106px] rounded-[4px] border border-[#D8CCB7]/80 bg-white object-contain shadow-[0_12px_20px_-8px_rgba(32,44,30,0.28)]"
+                    className="h-[154px] w-auto max-w-[96px] rounded-[6px] border border-white bg-white object-contain shadow-[0_12px_22px_-8px_rgba(24,56,68,0.24)] sm:h-[164px] sm:max-w-[106px]"
                   />
                 </div>
               </div>
@@ -93,104 +95,81 @@ export const BookPedestalCard: React.FC<BookPedestalCardProps> = ({
                 referrerPolicy="no-referrer"
                 onError={() => setImgError(true)}
                 data-testid={`book-cover-img-${level.id}`}
-                className="max-h-[192px] w-auto max-w-[158px] rounded-[4px] border border-[#D8CCB7]/80 bg-white object-contain shadow-[0_14px_22px_-8px_rgba(32,44,30,0.34)]"
+                className="max-h-[186px] w-auto max-w-[156px] rounded-[6px] border border-white bg-white object-contain shadow-[0_14px_24px_-8px_rgba(24,56,68,0.3)]"
               />
             ) : (
               <div
                 data-testid={`book-cover-placeholder-${level.id}`}
-                className="flex h-[188px] w-[142px] flex-col items-center justify-between rounded-[5px] border border-[#C8B99E] bg-[#FDFBF5] p-3 text-center shadow-[0_14px_22px_-8px_rgba(32,44,30,0.22)]"
+                className="flex h-[180px] w-[138px] flex-col items-center justify-between rounded-[8px] border border-[#CFE0E6] bg-white p-3 text-center shadow-[0_14px_24px_-8px_rgba(24,56,68,0.18)]"
                 style={{
                   borderTopWidth: '4px',
-                  borderTopColor: level.accent_color_hex || series.accent_color_hex || '#4E7B4C',
+                  borderTopColor: level.accent_color_hex || series.accent_color_hex || '#3A84A8',
                 }}
               >
                 <div className="w-full">
-                  <div className="text-[8.5px] font-bold uppercase leading-tight tracking-wider text-[#6A7865]">
+                  <div className="text-[8.5px] font-bold uppercase leading-tight tracking-wider text-[#58747D]">
                     {series.publisher}
                   </div>
-                  <div className="mt-1 line-clamp-2 font-display text-xs font-bold leading-snug text-[#2F3E2D]">
+                  <div className="mt-1 line-clamp-2 font-display text-xs font-bold leading-snug text-[#1B3A42]">
                     {level.level_name}
                   </div>
                 </div>
 
                 <div className="flex flex-col items-center gap-1.5 px-1">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#D6C7AA] bg-[#F7F1E3] text-[#8B6A2B]">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#CFE0E6] bg-[#F2F8FB] text-[#3A84A8]">
                     <ImagePlus className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <span className="text-[10px] font-bold text-[#6E5625]">
+                  <span className="text-[10px] font-bold text-[#2E5E73]">
                     {ui.card.missingCoverTitle}
                   </span>
                 </div>
 
-                <div className="w-full border-t border-[#E9DFCD] pt-1.5 text-[9px] font-medium leading-tight text-[#788473]">
+                <div className="w-full border-t border-[#E6F0F4] pt-1.5 text-[9px] font-medium leading-tight text-[#6A838A]">
                   {ui.card.missingCoverHint}
                 </div>
               </div>
             )}
           </div>
 
-          {/* Circular Museum Exhibition Display Disc Underneath Book */}
-          <div
-            className="relative z-0 -mt-3 flex w-[242px] flex-col items-center"
-            aria-hidden="true"
-          >
-            {/* Soft book-to-disc contact shadow */}
-            <div className="relative z-20 -mb-5 h-3.5 w-[184px] rounded-[50%] bg-[#243222]/24 blur-[4px] transition-all duration-200 group-hover:w-[170px] group-hover:opacity-75" />
-
-            {/* Top circular disc face in perspective */}
-            <div
-              className="relative z-10 flex h-9 w-full items-center justify-center rounded-[50%] border border-[#C8A252]/65 shadow-[inset_0_2px_6px_rgba(255,255,255,0.95)]"
-              style={{
-                background:
-                  'radial-gradient(ellipse at 50% 35%, #FFFFFF 0%, #F5ECDA 58%, #E3D3B4 100%)',
-              }}
-            >
-              <div className="h-5 w-[198px] rounded-[50%] border border-[#C8A252]/35" />
-            </div>
-
-            {/* Subtle plinth thickness beneath circular disc */}
-            <div
-              className="-mt-4 h-3.5 w-[234px] rounded-b-[50%] border-x border-b border-[#C2B08C]/75 shadow-[0_8px_16px_rgba(47,62,45,0.18)]"
-              style={{
-                background:
-                  'linear-gradient(90deg, #D5C4A1 0%, #F4EBDA 45%, #D9C8A5 100%)',
-              }}
-            />
+          {/* Crisp Frosted Gallery Display Oval Underneath Book */}
+          <div className="relative z-0 -mt-2 flex w-[82%] max-w-[228px] flex-col items-center" aria-hidden="true">
+            <div className="h-3.5 w-[86%] rounded-[50%] bg-[#1F424D]/16 blur-[4px] transition-all duration-200 group-hover:w-[76%] group-hover:opacity-70" />
+            <div className="-mt-2.5 h-4 w-full rounded-[50%] border border-white bg-white/85 shadow-[0_6px_14px_rgba(32,72,88,0.12)]" />
           </div>
         </div>
 
-        {/* Book Metadata (Clean editorial typography, zero-pill separators) */}
-        <div className="mt-3.5 flex flex-1 flex-col justify-between">
-          <div>
-            <div className="truncate text-[11px] font-bold uppercase tracking-wide text-[#5B7758]">
+        {/* Book Metadata */}
+        <div className="mt-3.5 flex min-w-0 flex-1 flex-col justify-between">
+          <div className="min-w-0">
+            <div className="truncate text-[11px] font-bold uppercase tracking-wide text-[#3A84A8]">
               {series.publisher} · {series.subject}
             </div>
-            <h4 className="mt-1 line-clamp-2 font-display text-base font-bold leading-snug text-[#2F3E2D]">
+            <h4 className="mt-1 line-clamp-2 font-display text-base font-bold leading-snug text-[#1B3A42]">
               {level.level_name}
             </h4>
             {level.subtitle && (
-              <p className="mt-0.5 line-clamp-1 text-xs font-medium text-[#5A6D54]">
+              <p className="mt-0.5 line-clamp-1 text-xs font-medium text-[#526E76]">
                 {level.subtitle}
               </p>
             )}
           </div>
 
-          <div className="mt-3 border-t border-[#ECE4D5] pt-2.5">
+          <div className="mt-3 border-t border-[#E5EFF3] pt-2.5">
             {level.age_group && (
-              <div className="text-[11px] font-semibold text-[#5A6D54] tabular-nums">
+              <div className="text-[11px] font-semibold text-[#526E76] tabular-nums">
                 {level.age_group}
               </div>
             )}
 
-            <div className="mt-1 flex items-center justify-between gap-2 text-xs font-bold text-[#3E4C3B]">
-              <span className="inline-flex items-center gap-1 tabular-nums text-[#4E7B4C]">
+            <div className="mt-1 flex items-center justify-between gap-2 text-xs font-bold text-[#1F424A]">
+              <span className="inline-flex min-w-0 items-center gap-1 tabular-nums text-[#2F7558]">
                 <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>
+                <span className="truncate">
                   {unitCount} {ui.card.unitsLabel} · {totalLessons} {ui.card.lessonsLabel}
                 </span>
               </span>
               <ArrowRight
-                className="h-3.5 w-3.5 shrink-0 text-[#4E7B4C] transition-transform duration-200 group-hover:translate-x-0.5"
+                className="h-3.5 w-3.5 shrink-0 text-[#3A84A8] transition-transform duration-200 group-hover:translate-x-0.5"
                 aria-hidden="true"
               />
             </div>
@@ -198,16 +177,16 @@ export const BookPedestalCard: React.FC<BookPedestalCardProps> = ({
         </div>
       </button>
 
-      {/* External Purchase & Platform Links (outside <button> for valid HTML semantics) */}
+      {/* External Purchase & Platform Links */}
       {hasLinks && (
-        <div className="mt-3 flex flex-col gap-1.5 border-t border-[#ECE4D5] pt-2.5">
+        <div className="mt-3 flex min-w-0 flex-col gap-1.5 border-t border-[#E5EFF3] pt-2.5">
           {level.order_set_url && (
             <a
               href={level.order_set_url}
               target="_blank"
               rel="noopener noreferrer"
               data-testid={`card-order-set-link-${level.id}`}
-              className="inline-flex min-h-[34px] items-center justify-between gap-2 rounded-xl border border-[#C8A252]/55 bg-[#FAF4E3] px-3 py-1.5 text-[11px] font-bold text-[#7A5915] transition-colors hover:bg-[#F3E7C8]"
+              className="inline-flex min-h-[34px] max-w-full items-center justify-between gap-2 rounded-xl border border-[#F0CFC9] bg-[#FDF4F2] px-3 py-1.5 text-[11px] font-bold text-[#A14536] transition-colors hover:bg-[#FCE6E2]"
             >
               <span className="inline-flex min-w-0 items-center gap-1.5">
                 <ShoppingBag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -225,7 +204,7 @@ export const BookPedestalCard: React.FC<BookPedestalCardProps> = ({
               target="_blank"
               rel="noopener noreferrer"
               data-testid={`card-practice-link-${level.id}`}
-              className="inline-flex min-h-[34px] items-center justify-between gap-2 rounded-xl border border-[#7CA678]/45 bg-[#F2F7F0] px-3 py-1.5 text-[11px] font-semibold text-[#365B34] transition-colors hover:bg-[#E6F1E3]"
+              className="inline-flex min-h-[34px] max-w-full items-center justify-between gap-2 rounded-xl border border-[#BFE3CF] bg-[#F1FAF5] px-3 py-1.5 text-[11px] font-semibold text-[#236345] transition-colors hover:bg-[#E2F4EA]"
             >
               <span className="min-w-0 truncate">
                 {ui.purchase.practiceShortPrefix}: {level.practice_workbook_title || level.level_name}
@@ -241,7 +220,7 @@ export const BookPedestalCard: React.FC<BookPedestalCardProps> = ({
               target="_blank"
               rel="noopener noreferrer"
               data-testid={`card-platform-link-${level.id}`}
-              className="inline-flex min-h-[34px] items-center justify-between gap-2 rounded-xl border border-[#5B8AC2]/45 bg-[#F1F6FC] px-3 py-1.5 text-[11px] font-semibold text-[#2E527F] transition-colors hover:bg-[#E4EEF9]"
+              className="inline-flex min-h-[34px] max-w-full items-center justify-between gap-2 rounded-xl border border-[#BDDCEB] bg-[#F0F7FB] px-3 py-1.5 text-[11px] font-semibold text-[#215C7C] transition-colors hover:bg-[#E1F0F8]"
             >
               <span className="min-w-0 truncate">
                 {level.companion_platform_label || 'Online Platform'}

@@ -46,12 +46,12 @@ export const RADISH_CATEGORIES: RadishCategoryMeta[] = [
   {
     id: 'purple_radish',
     labelVi: 'Củ Cải Tím',
-    programVi: 'Read & Play · Raz-Kids',
+    programVi: 'Read & Play · Oxford Reading Tree',
     colorHex: '#8E67A8',
     leafHex: '#5A8454',
     softBgHex: '#F6F1FA',
     borderHex: '#D1BDE0',
-    stampLabel: 'RAZ-KIDS',
+    stampLabel: 'ORT',
     matchPrefix: ['raz-'],
   },
   {
@@ -92,7 +92,7 @@ export const RADISH_CATEGORIES: RadishCategoryMeta[] = [
 export interface FeedbackLevelOption {
   id: string;
   label: string;
-  group: 'Oxford Phonics' | 'Read & Play · Raz-Kids' | 'Great Writing' | 'Montessori' | 'Khác';
+  group: 'Oxford Phonics' | 'Read & Play · Oxford Reading Tree' | 'Great Writing' | 'Montessori' | 'Khác';
   radishType: RadishType;
 }
 
@@ -103,13 +103,13 @@ export const FEEDBACK_LEVEL_OPTIONS: FeedbackLevelOption[] = [
   { id: 'opw-4', label: 'OPW 4', group: 'Oxford Phonics', radishType: 'pink_radish' },
   { id: 'opw-5', label: 'OPW 5', group: 'Oxford Phonics', radishType: 'pink_radish' },
 
-  { id: 'raz-aa', label: 'Raz-Kids · Level aa', group: 'Read & Play · Raz-Kids', radishType: 'purple_radish' },
-  { id: 'raz-a', label: 'Raz-Kids · Level A', group: 'Read & Play · Raz-Kids', radishType: 'purple_radish' },
-  { id: 'raz-b', label: 'Raz-Kids · Level B', group: 'Read & Play · Raz-Kids', radishType: 'purple_radish' },
-  { id: 'raz-c', label: 'Raz-Kids · Level C', group: 'Read & Play · Raz-Kids', radishType: 'purple_radish' },
-  { id: 'raz-d', label: 'Raz-Kids · Level D', group: 'Read & Play · Raz-Kids', radishType: 'purple_radish' },
-  { id: 'raz-eg', label: 'Raz-Kids · Level E–G', group: 'Read & Play · Raz-Kids', radishType: 'purple_radish' },
-  { id: 'raz-hj', label: 'Raz-Kids · Level H–J', group: 'Read & Play · Raz-Kids', radishType: 'purple_radish' },
+  { id: 'raz-aa', label: 'Oxford Reading Tree · Stage 1+', group: 'Read & Play · Oxford Reading Tree', radishType: 'purple_radish' },
+  { id: 'raz-a', label: 'Oxford Reading Tree · Stage 2', group: 'Read & Play · Oxford Reading Tree', radishType: 'purple_radish' },
+  { id: 'raz-b', label: 'Oxford Reading Tree · Stage 3', group: 'Read & Play · Oxford Reading Tree', radishType: 'purple_radish' },
+  { id: 'raz-c', label: 'Oxford Reading Tree · Stage 4', group: 'Read & Play · Oxford Reading Tree', radishType: 'purple_radish' },
+  { id: 'raz-d', label: 'Oxford Reading Tree · Stage 5', group: 'Read & Play · Oxford Reading Tree', radishType: 'purple_radish' },
+  { id: 'raz-eg', label: 'Oxford Reading Tree · Stage 6', group: 'Read & Play · Oxford Reading Tree', radishType: 'purple_radish' },
+  { id: 'raz-hj', label: 'Oxford Reading Tree · Stage 7–9', group: 'Read & Play · Oxford Reading Tree', radishType: 'purple_radish' },
 
   { id: 'gw-f', label: 'Great Writing Foundations', group: 'Great Writing', radishType: 'golden_radish' },
   { id: 'gw-1', label: 'Great Writing 1', group: 'Great Writing', radishType: 'golden_radish' },

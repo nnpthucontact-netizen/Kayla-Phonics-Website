@@ -98,14 +98,14 @@ export function buildDefaultBookLibraryCatalog(
     },
     {
       id: 'series-raz-kids',
-      title: 'Raz-Kids · Read & Play',
-      subtitle: 'Chuẩn hóa lộ trình đọc & chơi theo từng Level (aa → H–J) · Gắn chặt cốt truyện',
-      publisher: 'Learning A-Z (Kids A-Z)',
+      title: 'Oxford Reading Tree · Read & Play',
+      subtitle: 'Lộ trình đọc kinh điển (Stage 1+ → Stage 9) · Luôn trả lời câu hỏi sau khi đọc',
+      publisher: 'Oxford University Press',
       description:
-        'Chương trình Read & Play đồng bộ theo bộ sách Raz-Kids từ Level aa đến H–J, kết hợp trực tiếp website chính thức Kids A-Z (Listen → Read → Quiz). Điểm cốt lõi của lớp là Play luôn dựa đúng vào cuốn sách bé vừa Read: xếp tranh trình tự, đóng vai lời thoại, săn đồ vật theo cốt truyện và sáng tạo cái kết mới để bé nhớ từ vựng sâu và yêu đọc sách tự nhiên.',
+        'Chương trình Read & Play đồng bộ theo bộ truyện Oxford Reading Tree nổi tiếng (Biff, Chip, Kipper & Floppy) từ Stage 1+ đến Stage 9. Kế hoạch đọc 1:1 cùng cô Kayla giúp bé rèn ghép âm trong ngữ cảnh, sight words, ngữ điệu tự nhiên và LUÔN trả lời câu hỏi đọc hiểu sau khi đọc xong mỗi câu chuyện.',
       category: 'Read & Play',
       subject: 'Reading & Speaking',
-      age_group_summary: '3 – 10 tuổi (ages 3–10)',
+      age_group_summary: '3.5 – 10+ tuổi (ages 3.5–10+)',
       cover_image_url: '/assets/razkids/level-aa.jpg',
       accent_color_hex: '#3D7A4F',
       sort_order: 3,
@@ -316,7 +316,7 @@ export function buildDefaultBookLibraryCatalog(
     });
   });
 
-  // 3. Standardized Read & Play · Raz-Kids Series (Levels aa -> H-J)
+  // 3. Standardized Read & Play · Oxford Reading Tree Series (Stage 1+ -> Stage 9)
   RAZ_KIDS_LEVEL_SPECS.forEach((rk, idx) => {
     levels.push({
       id: rk.id,
@@ -332,13 +332,13 @@ export function buildDefaultBookLibraryCatalog(
       expected_outcomes: [...rk.expectedOutcomes],
       cover_image_url: rk.coverImageUrl,
       sample_pages: [],
-      isbn: `RAZ-${rk.levelCode.toUpperCase()}`,
+      isbn: `ORT-${rk.levelCode.replace(/[^A-Z0-9]/gi, '').toUpperCase()}`,
       order_set_url: RAZ_KIDS_ORDER_URL,
-      order_label: 'Order Raz-Kids theo Level',
+      order_label: 'Order Oxford Reading Tree',
       companion_platform_url: RAZ_KIDS_OFFICIAL_URL,
-      companion_platform_label: 'Website Raz-Kids (Kids A-Z)',
+      companion_platform_label: 'Oxford Owl (Official)',
       companion_platform_note:
-        'Kết hợp sách giấy theo level cùng tài khoản nghe – đọc – làm Quiz chính thức trên raz-kids.com.',
+        'Kết hợp sách giấy Oxford Reading Tree (Biff, Chip, Kipper & Floppy) cùng tài nguyên đọc trên Oxford Owl — luôn trả lời câu hỏi sau khi đọc.',
       accent_color_hex: rk.accentColorHex,
       soft_tint_hex: rk.softTintHex,
       linked_plan_id: 'read-and-play',
@@ -352,20 +352,20 @@ export function buildDefaultBookLibraryCatalog(
         book_level_id: rk.id,
         unit_number: u.unitNumber,
         unit_title: u.title,
-        description: `${u.readFocus} Sau đó chuyển thẳng sang hoạt động Play dựa trên cuốn sách: ${u.playFromStory}`,
+        description: `${u.readFocus} Sau khi đọc luôn kèm câu hỏi đọc hiểu & hoạt động tương tác: ${u.playFromStory}`,
         learning_objectives: [
           `Read: ${u.readFocus}`,
-          'Check: Làm e-Quiz trên Raz-Kids hoặc hỏi nhanh tranh để kiểm tra hiểu cốt truyện',
-          `Play từ sách: ${u.playFromStory}`,
+          'Q&A (Bắt buộc): Luôn trả lời câu hỏi đọc hiểu sau khi đọc (Who / What / Where / Why & suy luận)',
+          `Retell & Play: ${u.playFromStory}`,
         ],
         vocabulary_concepts: [...u.vocabTokens],
-        skills_focus: ['Nghe audio bản xứ', 'Đọc hiểu theo tranh', 'Chơi & đóng vai từ sách'],
+        skills_focus: ['Ghép âm Phonics trong ngữ cảnh', 'Luôn trả lời câu hỏi sau khi đọc', 'Ngữ điệu & kể lại truyện'],
         activities: [
-          `Read (Listen → Read): ${u.readFocus}`,
-          `Play dựa trên sách đã Read: ${u.playFromStory}`,
+          `Read (ORT 1:1): ${u.readFocus}`,
+          `Q&A & Play sau khi đọc: ${u.playFromStory}`,
         ],
         expected_outcomes: [
-          `Sử dụng tự nhiên từ vựng từ sách: ${u.vocabTokens.slice(0, 4).join(', ')}`,
+          `Hiểu cốt truyện & dùng tự nhiên từ vựng: ${u.vocabTokens.slice(0, 4).join(', ')}`,
         ],
         recommended_lesson_count: u.sessions,
         estimated_duration_minutes: u.sessions * u.minutesPerSession,
@@ -376,18 +376,18 @@ export function buildDefaultBookLibraryCatalog(
         id: `${unitId}-lesson-1`,
         unit_id: unitId,
         lesson_number: 1,
-        lesson_title: `${u.title} · Read & Listen (Kids A-Z)`,
+        lesson_title: `${u.title} · Read & Decode (ORT)`,
         learning_content: u.readFocus,
-        learning_outcomes: ['Đọc hiểu cốt truyện & từ khóa chính'],
+        learning_outcomes: ['Đọc trôi chảy cốt truyện & từ khóa chính'],
         lesson_type: 'lesson',
       });
       lessons.push({
         id: `${unitId}-lesson-2`,
         unit_id: unitId,
         lesson_number: 2,
-        lesson_title: `${u.title} · Play từ đúng cuốn sách đã đọc`,
+        lesson_title: `${u.title} · Hỏi – đáp đọc hiểu sau khi đọc (Q&A)`,
         learning_content: u.playFromStory,
-        learning_outcomes: ['Nhớ từ sâu và phản xạ nói vui vẻ theo tình tiết truyện'],
+        learning_outcomes: ['Hiểu sâu nội dung qua trả lời câu hỏi & kể lại mạch lạc'],
         lesson_type: 'review',
       });
     });

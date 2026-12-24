@@ -82,6 +82,15 @@ export const BookLibraryGallery: React.FC<BookLibraryGalleryProps> = ({
   const galleryScrollRef = useRef<HTMLDivElement | null>(null);
   const savedScrollTopRef = useRef<number>(0);
   const shelfRowRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const [mobileSlideBySeries, setMobileSlideBySeries] = useState<Record<string, number>>({});
+
+  const stepMobileShelf = (seriesId: string, total: number, delta: number) => {
+    if (total <= 1) return;
+    setMobileSlideBySeries((prev) => ({
+      ...prev,
+      [seriesId]: ((prev[seriesId] ?? 0) + delta + total) % total,
+    }));
+  };
 
   const fetchCatalog = useCallback(async () => {
     try {
@@ -181,45 +190,40 @@ export const BookLibraryGallery: React.FC<BookLibraryGalleryProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex flex-col overflow-hidden bg-[#F7F2E7] text-[#2F3E2D]"
+      className="fixed inset-0 z-40 flex flex-col overflow-hidden bg-[#F4F8FA] text-[#1E3538]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="book-library-heading"
       data-testid="book-library-overlay"
     >
-      {/* Signature wooden book-spine shelf trim matching School of Joy */}
+      {/* Crisp colorful pastel book-spine accent ribbon */}
       <div
         aria-hidden="true"
-        className="flex h-2 shrink-0 w-full items-stretch border-b border-[#8C6438]/45 bg-[#6E4D2C]"
+        className="flex h-2 shrink-0 w-full items-stretch bg-white"
       >
         {[
-          'w-[6%] bg-[#C96B56]',
-          'w-[4%] bg-[#E0B153]',
-          'w-[7%] bg-[#5B8E6E]',
-          'w-[5%] bg-[#4C7FA3]',
-          'w-[6%] bg-[#D9886A]',
-          'w-[4%] bg-[#8DA662]',
-          'w-[8%] bg-[#B85A4D]',
-          'w-[5%] bg-[#D6A445]',
-          'w-[6%] bg-[#6C9688]',
-          'w-[4%] bg-[#6D7FA8]',
-          'w-[7%] bg-[#C97B4B]',
-          'w-[5%] bg-[#5D8A58]',
-          'w-[6%] bg-[#E3C16E]',
-          'w-[5%] bg-[#547A96]',
-          'w-[7%] bg-[#BA6D63]',
-          'w-[5%] bg-[#7B9E6B]',
-          'w-[6%] bg-[#D49558]',
-          'w-[4%] bg-[#4D7A72]',
+          'w-[7%] bg-[#4A9E82]',
+          'w-[5%] bg-[#5EA4C6]',
+          'w-[8%] bg-[#E07D70]',
+          'w-[5%] bg-[#8B8DC7]',
+          'w-[7%] bg-[#6BBFA4]',
+          'w-[6%] bg-[#7BBCE0]',
+          'w-[8%] bg-[#EC9E8F]',
+          'w-[5%] bg-[#A5A7D8]',
+          'w-[7%] bg-[#4A9E82]',
+          'w-[6%] bg-[#5EA4C6]',
+          'w-[7%] bg-[#E07D70]',
+          'w-[5%] bg-[#8B8DC7]',
+          'w-[7%] bg-[#6BBFA4]',
+          'w-[6%] bg-[#7BBCE0]',
+          'w-[6%] bg-[#EC9E8F]',
+          'w-[5%] bg-[#A5A7D8]',
         ].map((cls, i) => (
-          <span
-            key={i}
-            className={`${cls} border-r border-[#3B2614]/35 opacity-95`}
-          />
+          <span key={i} className={`${cls} border-r border-white/60`} />
         ))}
       </div>
-      {/* Ultra-slim single-row Library Top Bar (~48px) so scrolling shows almost full screen */}
-      <header className="shrink-0 border-b-2 border-[#C8A252]/40 bg-[#FAF6ED] px-3 py-1.5 sm:px-5">
+      {/* Ultra-slim single-row Library Top Bar (~48px) */}
+      <header className="shrink-0 border-b border-[#CFE0E6] bg-white/95 px-3 py-1.5 backdrop-blur-xs sm:px-5">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <button
@@ -227,23 +231,23 @@ export const BookLibraryGallery: React.FC<BookLibraryGalleryProps> = ({
               onClick={onClose}
               data-testid="library-back-to-town"
               aria-label={ui.backToTown}
-              className="kp-pressable inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border border-[#7CA678]/45 bg-white px-2.5 text-xs font-bold text-[#3E4C3B] hover:bg-[#EFF5EC] cursor-pointer whitespace-nowrap"
+              className="kp-pressable inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border border-[#B8D4DC] bg-[#F4F9FB] px-2.5 text-xs font-bold text-[#224A54] hover:bg-[#E7F2F6] cursor-pointer whitespace-nowrap"
             >
               <ArrowLeft className="h-3.5 w-3.5 text-[#4E7B4C]" aria-hidden="true" />
               <span className="hidden sm:inline">{ui.backToTown}</span>
             </button>
             <h2
               id="book-library-heading"
-              className="font-display truncate text-sm font-bold text-[#2F3E2D] sm:text-base"
+              className="hidden sm:block font-display truncate text-sm font-bold text-[#1F3A3D] sm:text-base"
             >
               {ui.headerTitle}
             </h2>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex min-w-0 flex-1 sm:flex-none shrink-0 items-center justify-end gap-1.5">
             <div
               role="tablist"
-              className="flex max-w-[58vw] items-center gap-0.5 overflow-x-auto rounded-xl border border-[#7CA678]/35 bg-white p-0.5 sm:max-w-none"
+              className="flex max-w-full sm:max-w-none items-center gap-0.5 overflow-x-auto rounded-xl border border-[#7CA678]/35 bg-white p-0.5"
             >
               {(
                 [
@@ -316,26 +320,26 @@ export const BookLibraryGallery: React.FC<BookLibraryGalleryProps> = ({
         ) : (
           <div
             ref={galleryScrollRef}
-            className="relative flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-7"
+            className="relative flex-1 overflow-x-hidden overflow-y-auto px-3 py-4 sm:px-6 sm:py-7"
             data-testid="book-library-gallery"
           >
             <FeltMotifWatermark variant="study" />
-            <div className="relative z-10 mx-auto max-w-[1400px] space-y-6">
-              {/* Refined Book Library Showcase Intro Banner */}
-              <div className="overflow-hidden rounded-2xl border border-[#DFD5C3] bg-[#FFFDF8]/95 shadow-xs">
+            <div className="relative z-10 mx-auto w-full min-w-0 max-w-[1400px] space-y-6">
+              {/* Airy Book Library Showcase Intro Banner */}
+              <div className="overflow-hidden rounded-3xl border border-[#CFE0E6] bg-white shadow-[0_8px_24px_rgba(32,72,88,0.06)]">
                 <div className="flex flex-col sm:flex-row sm:items-stretch">
                   <FeltStudyCornerBanner
                     className="h-36 w-full shrink-0 sm:h-auto sm:w-52"
                     alt={ui.introHeading}
                   />
-                  <div className="flex-1 px-4 py-4 sm:px-6 sm:py-5">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#4E7B4C]">
+                  <div className="min-w-0 flex-1 px-4 py-4 sm:px-6 sm:py-5">
+                    <div className="inline-block rounded-full bg-[#E5F4FA] px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-[#2A7296]">
                       {ui.introEyebrow}
                     </div>
-                    <h3 className="mt-1 font-display text-lg font-bold text-[#2F3E2D] sm:text-xl">
+                    <h3 className="mt-2 font-display text-lg font-bold text-[#1B3A42] sm:text-xl">
                       {ui.introHeading}
                     </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#465742] sm:text-[13px]">
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#48636B] sm:text-[13px]">
                       {ui.introBody}
                     </p>
                   </div>
@@ -345,7 +349,7 @@ export const BookLibraryGallery: React.FC<BookLibraryGalleryProps> = ({
               {/* Multi-Criteria Filter Bar */}
               <section
                 aria-label="Filter books"
-                className="rounded-2xl border border-[#DFD5C3] bg-[#FFFDF8] p-4 shadow-xs"
+                className="min-w-0 max-w-full rounded-2xl border border-[#CFE0E6] bg-white p-3.5 shadow-xs sm:p-4"
               >
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-6">
                   {/* Search */}
@@ -471,7 +475,7 @@ export const BookLibraryGallery: React.FC<BookLibraryGalleryProps> = ({
                       <option value="all">{ui.filters.allLevels}</option>
                       {filtered.facets.levelCodes.map((code) => (
                         <option key={code} value={code}>
-                          {code === 'F' ? 'Foundations' : `Level ${code}`}
+                          {code === 'F' ? 'Foundations' : code.startsWith('Stage') ? code : `Level ${code}`}
                         </option>
                       ))}
                     </select>
@@ -516,46 +520,66 @@ export const BookLibraryGallery: React.FC<BookLibraryGalleryProps> = ({
                   )}
                 </div>
               ) : (
-                <div className="space-y-8">
-                  {groupedBySeries.map((entries) => {
+                <div className="min-w-0 max-w-full space-y-7">
+                  {groupedBySeries.map((entries, shelfIdx) => {
                     const series = localizeBookSeries(entries[0].series, lang);
+                    const spinePalettes = [
+                      { accent: '#3C8A64', soft: '#EEF8F3', border: '#BFE3CF', badge: 'bg-[#E3F5EB] text-[#236647]' },
+                      { accent: '#3A84A8', soft: '#EFF7FB', border: '#BDDCEB', badge: 'bg-[#E5F4FA] text-[#225F7D]' },
+                      { accent: '#CC6B5C', soft: '#FDF4F2', border: '#F0CFC9', badge: 'bg-[#FCEEEB] text-[#9A4234]' },
+                      { accent: '#666AB0', soft: '#F4F4FC', border: '#D4D6F0', badge: 'bg-[#EFEFFB] text-[#454887]' },
+                    ];
+                    const palette = spinePalettes[shelfIdx % spinePalettes.length];
+                    const mobileIdx = (mobileSlideBySeries[series.id] ?? 0) % entries.length;
+                    const activeMobileEntry = entries[mobileIdx] ?? entries[0];
+
                     return (
                       <section
                         key={series.id}
                         data-testid={`series-shelf-${series.id}`}
-                        className="rounded-3xl border border-[#D8C5A2] bg-[#FFFDF8]/92 p-5 shadow-xs sm:p-6"
+                        className="relative min-w-0 max-w-full overflow-hidden rounded-3xl border bg-white p-4 shadow-[0_10px_28px_rgba(32,72,88,0.06)] sm:p-6"
+                        style={{ borderColor: palette.border }}
                       >
-                        <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-[#C8A252]/25 pb-4">
-                          <div className="max-w-3xl">
-                            <div
-                              className="text-xs font-bold uppercase tracking-wider"
-                              style={{ color: series.accent_color_hex || '#4E7B4C' }}
+                        {/* Colored vertical book-spine bar on the left edge */}
+                        <span
+                          aria-hidden="true"
+                          className="absolute bottom-0 left-0 top-0 w-1.5"
+                          style={{ backgroundColor: palette.accent }}
+                        />
+
+                        <div
+                          className="flex flex-wrap items-end justify-between gap-3 border-b pb-4 pl-2"
+                          style={{ borderColor: palette.border }}
+                        >
+                          <div className="min-w-0 max-w-3xl flex-1">
+                            <span
+                              className={`inline-block max-w-full break-words rounded-full px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider ${palette.badge}`}
                             >
                               {series.publisher} · {series.subject} · {series.category}
-                            </div>
-                            <h3 className="mt-1 font-display text-xl font-bold text-[#2F3E2D] sm:text-2xl">
+                            </span>
+                            <h3 className="mt-2 font-display text-xl font-bold text-[#1B3A42] sm:text-2xl">
                               {series.title}
                             </h3>
                             {series.subtitle && (
-                              <p className="mt-0.5 text-xs font-semibold text-[#5A6D54] sm:text-sm">
+                              <p className="mt-0.5 text-xs font-semibold text-[#4D6A73] sm:text-sm">
                                 {series.subtitle}
                               </p>
                             )}
                             {series.description && (
-                              <p className="mt-1.5 text-xs leading-relaxed text-[#4C5C48]">
+                              <p className="mt-1.5 text-xs leading-relaxed text-[#4F6870]">
                                 {series.description}
                               </p>
                             )}
                           </div>
 
-                          {/* Shelf Horizontal Scroll Controls */}
+                          {/* Desktop Shelf Horizontal Scroll Controls */}
                           {entries.length > 3 && (
                             <div className="hidden items-center gap-1.5 md:flex">
                               <button
                                 type="button"
                                 onClick={() => scrollShelf(series.id, -1)}
                                 aria-label={`Scroll ${series.title} left`}
-                                className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#DDD2BE] bg-white text-[#3E4C3B] hover:bg-[#EFF5EC] cursor-pointer"
+                                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#CFE0E6] bg-white text-[#234A54] hover:bg-[#EFF7FA] cursor-pointer"
                               >
                                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                               </button>
@@ -563,7 +587,7 @@ export const BookLibraryGallery: React.FC<BookLibraryGalleryProps> = ({
                                 type="button"
                                 onClick={() => scrollShelf(series.id, 1)}
                                 aria-label={`Scroll ${series.title} right`}
-                                className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#DDD2BE] bg-white text-[#3E4C3B] hover:bg-[#EFF5EC] cursor-pointer"
+                                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#CFE0E6] bg-white text-[#234A54] hover:bg-[#EFF7FA] cursor-pointer"
                               >
                                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
                               </button>
@@ -571,18 +595,18 @@ export const BookLibraryGallery: React.FC<BookLibraryGalleryProps> = ({
                           )}
                         </div>
 
-                        {/* Oxford Phonics World 3-step learning cycle + shared 5-level order link */}
+                        {/* Oxford Phonics World 3-step learning cycle (zero mobile overflow!) */}
                         {series.id === 'series-oxford-phonics' && (
                           <div
                             data-testid="shelf-oxford-routine"
-                            className="mt-4 rounded-2xl border border-[#7CA678]/40 bg-[#F4F9F1] p-4"
+                            className="mt-4 min-w-0 max-w-full rounded-2xl border border-[#BFE3CF] bg-[#F2FAF5] p-3.5 sm:p-4"
                           >
-                            <div className="flex flex-wrap items-center justify-between gap-2.5">
-                              <div>
-                                <div className="font-display text-sm font-bold text-[#2F3E2D]">
+                            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                              <div className="min-w-0 flex-1">
+                                <div className="font-display text-sm font-bold text-[#1B4232]">
                                   {ui.oxfordRoutine.title}
                                 </div>
-                                <p className="text-xs text-[#4C5C48]">{ui.oxfordRoutine.subtitle}</p>
+                                <p className="text-xs text-[#436557]">{ui.oxfordRoutine.subtitle}</p>
                               </div>
                               {entries[0]?.level.order_set_url && (
                                 <a
@@ -590,11 +614,11 @@ export const BookLibraryGallery: React.FC<BookLibraryGalleryProps> = ({
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   data-testid="shelf-order-set-link"
-                                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl border border-[#C8A252]/65 bg-[#FFF6DD] px-3.5 py-1.5 text-xs font-bold text-[#6E4E10] transition-colors hover:bg-[#FAEBC2]"
+                                  className="inline-flex min-h-[38px] max-w-full items-center justify-center gap-1.5 rounded-xl border border-[#8ACBA8] bg-white px-3.5 py-2 text-center text-xs font-bold text-[#226145] shadow-xs transition-colors hover:bg-[#E7F6EE] whitespace-normal break-words"
                                 >
-                                  <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
-                                  <span>{ui.purchase.orderSetFullLabel}</span>
-                                  <ExternalLink className="h-3 w-3 opacity-80" aria-hidden="true" />
+                                  <ShoppingBag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                  <span className="min-w-0 break-words">{ui.purchase.orderSetFullLabel}</span>
+                                  <ExternalLink className="h-3 w-3 shrink-0 opacity-80" aria-hidden="true" />
                                 </a>
                               )}
                             </div>
@@ -603,15 +627,15 @@ export const BookLibraryGallery: React.FC<BookLibraryGalleryProps> = ({
                               {ui.oxfordRoutine.steps.map((step) => (
                                 <div
                                   key={step.title}
-                                  className="rounded-xl border border-[#DDE7D8] bg-white/95 px-3.5 py-2.5"
+                                  className="min-w-0 rounded-xl border border-[#D4EADF] bg-white px-3.5 py-2.5"
                                 >
-                                  <div className="text-[10px] font-bold uppercase tracking-wide text-[#4E7B4C]">
+                                  <div className="text-[10px] font-bold uppercase tracking-wide text-[#3C8A64]">
                                     {step.tag}
                                   </div>
-                                  <div className="mt-0.5 font-display text-xs font-bold text-[#2F3E2D]">
+                                  <div className="mt-0.5 font-display text-xs font-bold text-[#1B3A42]">
                                     {step.title}
                                   </div>
-                                  <p className="mt-0.5 text-[11px] leading-relaxed text-[#4C5C48]">
+                                  <p className="mt-0.5 text-[11px] leading-relaxed text-[#4C656C]">
                                     {step.desc}
                                   </p>
                                 </div>
@@ -624,15 +648,15 @@ export const BookLibraryGallery: React.FC<BookLibraryGalleryProps> = ({
                         {series.id === 'series-great-writing' && (
                           <div
                             data-testid="shelf-gw-spark"
-                            className="mt-4 rounded-2xl border border-[#5B8AC2]/40 bg-[#F2F7FC] p-4"
+                            className="mt-4 min-w-0 max-w-full rounded-2xl border border-[#BDDCEB] bg-[#F1F8FC] p-3.5 sm:p-4"
                           >
-                            <div className="flex flex-wrap items-start justify-between gap-3">
-                              <div className="max-w-2xl">
-                                <div className="flex items-center gap-1.5 font-display text-sm font-bold text-[#233E5F]">
-                                  <Sparkles className="h-4 w-4 shrink-0 text-[#3F73B0]" aria-hidden="true" />
+                            <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                              <div className="min-w-0 max-w-2xl flex-1">
+                                <div className="flex items-center gap-1.5 font-display text-sm font-bold text-[#1F4A66]">
+                                  <Sparkles className="h-4 w-4 shrink-0 text-[#3A84A8]" aria-hidden="true" />
                                   <span>{razUi.gwSparkTitle}</span>
                                 </div>
-                                <p className="mt-1 text-xs leading-relaxed text-[#3D536D]">
+                                <p className="mt-1 text-xs leading-relaxed text-[#446478]">
                                   {razUi.gwSparkDesc}
                                 </p>
                               </div>
@@ -642,40 +666,40 @@ export const BookLibraryGallery: React.FC<BookLibraryGalleryProps> = ({
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   data-testid="shelf-gw-order-link"
-                                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl border border-[#C8A252]/65 bg-[#FFF6DD] px-3.5 py-1.5 text-xs font-bold text-[#6E4E10] transition-colors hover:bg-[#FAEBC2]"
+                                  className="inline-flex min-h-[38px] max-w-full items-center gap-1.5 rounded-xl border border-[#8AC2DC] bg-white px-3.5 py-2 text-xs font-bold text-[#215C7C] shadow-xs transition-colors hover:bg-[#E5F4FA] whitespace-normal break-words"
                                 >
-                                  <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
-                                  <span>{razUi.gwOrderBtn}</span>
-                                  <ExternalLink className="h-3 w-3 opacity-80" aria-hidden="true" />
+                                  <ShoppingBag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                  <span className="min-w-0 break-words">{razUi.gwOrderBtn}</span>
+                                  <ExternalLink className="h-3 w-3 shrink-0 opacity-80" aria-hidden="true" />
                                 </a>
                                 <a
                                   href={NGL_SPARK_URL}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   data-testid="shelf-gw-spark-link"
-                                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl border border-[#5B8AC2]/55 bg-white px-3.5 py-1.5 text-xs font-bold text-[#274F80] transition-colors hover:bg-[#E7F0FA]"
+                                  className="inline-flex min-h-[38px] max-w-full items-center gap-1.5 rounded-xl bg-[#3A84A8] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#2F7091] whitespace-normal break-words"
                                 >
-                                  <Globe className="h-3.5 w-3.5" aria-hidden="true" />
-                                  <span>{razUi.gwSparkBtn}</span>
-                                  <ExternalLink className="h-3 w-3 opacity-80" aria-hidden="true" />
+                                  <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                  <span className="min-w-0 break-words">{razUi.gwSparkBtn}</span>
+                                  <ExternalLink className="h-3 w-3 shrink-0 opacity-85" aria-hidden="true" />
                                 </a>
                               </div>
                             </div>
                           </div>
                         )}
 
-                        {/* Raz-Kids Read & Play 3-step routine + Standardized Level Matrix */}
+                        {/* Oxford Reading Tree Read & Play 3-step routine + Standardized Stage Matrix */}
                         {series.id === 'series-raz-kids' && (
                           <div
                             data-testid="shelf-raz-kids-routine"
-                            className="mt-4 space-y-4 rounded-2xl border border-[#7CA678]/45 bg-[#F4F9F1] p-4"
+                            className="mt-4 min-w-0 max-w-full space-y-4 rounded-2xl border border-[#F0CFC9] bg-[#FDF5F3] p-3.5 sm:p-4"
                           >
-                            <div className="flex flex-wrap items-start justify-between gap-3">
-                              <div className="max-w-2xl">
-                                <div className="font-display text-sm font-bold text-[#2F3E2D]">
+                            <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                              <div className="min-w-0 max-w-2xl flex-1">
+                                <div className="font-display text-sm font-bold text-[#6E2F26]">
                                   {razUi.routineTitle}
                                 </div>
-                                <p className="mt-0.5 text-xs leading-relaxed text-[#4C5C48]">
+                                <p className="mt-0.5 text-xs leading-relaxed text-[#7D4C44]">
                                   {razUi.routineSubtitle}
                                 </p>
                               </div>
@@ -685,22 +709,22 @@ export const BookLibraryGallery: React.FC<BookLibraryGalleryProps> = ({
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   data-testid="shelf-raz-kids-order-link"
-                                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl border border-[#C8A252]/65 bg-[#FFF6DD] px-3.5 py-1.5 text-xs font-bold text-[#6E4E10] transition-colors hover:bg-[#FAEBC2]"
+                                  className="inline-flex min-h-[38px] max-w-full items-center gap-1.5 rounded-xl border border-[#E6B2AA] bg-white px-3.5 py-2 text-xs font-bold text-[#9A4234] shadow-xs transition-colors hover:bg-[#FCECE9] whitespace-normal break-words"
                                 >
-                                  <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
-                                  <span>{razUi.orderBtn}</span>
-                                  <ExternalLink className="h-3 w-3 opacity-80" aria-hidden="true" />
+                                  <ShoppingBag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                  <span className="min-w-0 break-words">{razUi.orderBtn}</span>
+                                  <ExternalLink className="h-3 w-3 shrink-0 opacity-80" aria-hidden="true" />
                                 </a>
                                 <a
                                   href={RAZ_KIDS_OFFICIAL_URL}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   data-testid="shelf-raz-kids-site-link"
-                                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl border border-[#5B8AC2]/55 bg-white px-3.5 py-1.5 text-xs font-bold text-[#274F80] transition-colors hover:bg-[#E7F0FA]"
+                                  className="inline-flex min-h-[38px] max-w-full items-center gap-1.5 rounded-xl bg-[#CC6B5C] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#B6584A] whitespace-normal break-words"
                                 >
-                                  <Globe className="h-3.5 w-3.5" aria-hidden="true" />
-                                  <span>{razUi.siteBtn}</span>
-                                  <ExternalLink className="h-3 w-3 opacity-80" aria-hidden="true" />
+                                  <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                  <span className="min-w-0 break-words">{razUi.siteBtn}</span>
+                                  <ExternalLink className="h-3 w-3 shrink-0 opacity-85" aria-hidden="true" />
                                 </a>
                               </div>
                             </div>
@@ -709,29 +733,29 @@ export const BookLibraryGallery: React.FC<BookLibraryGalleryProps> = ({
                               {razUi.steps.map((step) => (
                                 <div
                                   key={step.title}
-                                  className="rounded-xl border border-[#DDE7D8] bg-white/95 px-3.5 py-2.5"
+                                  className="min-w-0 rounded-xl border border-[#F0DCD8] bg-white px-3.5 py-2.5"
                                 >
-                                  <div className="text-[10px] font-bold uppercase tracking-wide text-[#4E7B4C]">
+                                  <div className="text-[10px] font-bold uppercase tracking-wide text-[#CC6B5C]">
                                     {step.tag}
                                   </div>
-                                  <div className="mt-0.5 font-display text-xs font-bold text-[#2F3E2D]">
+                                  <div className="mt-0.5 font-display text-xs font-bold text-[#2A3B3F]">
                                     {step.title}
                                   </div>
-                                  <p className="mt-0.5 text-[11px] leading-relaxed text-[#4C5C48]">
+                                  <p className="mt-0.5 text-[11px] leading-relaxed text-[#52656A]">
                                     {step.desc}
                                   </p>
                                 </div>
                               ))}
                             </div>
 
-                            {/* Standardized Raz-Kids Curriculum Table */}
-                            <div className="overflow-hidden rounded-xl border border-[#D4E1CE] bg-white">
-                              <div className="border-b border-[#E3ECE0] bg-[#FAFDF8] px-3.5 py-2 font-display text-xs font-bold text-[#2F3E2D]">
+                            {/* Standardized Oxford Reading Tree Curriculum Table */}
+                            <div className="overflow-hidden rounded-xl border border-[#EED7D2] bg-white">
+                              <div className="border-b border-[#F4E6E3] bg-[#FFF9F8] px-3.5 py-2 font-display text-xs font-bold text-[#5C2B24]">
                                 {razUi.tableTitle}
                               </div>
                               <div className="overflow-x-auto">
-                                <table className="w-full min-w-[680px] text-left text-xs">
-                                  <thead className="bg-[#F4F8F1] text-[11px] font-bold text-[#4C5C48]">
+                                <table className="w-full min-w-[640px] text-left text-xs">
+                                  <thead className="bg-[#FDF4F2] text-[11px] font-bold text-[#7D4C44]">
                                     <tr>
                                       {razUi.cols.map((col) => (
                                         <th key={col} className="px-3 py-2">
@@ -740,26 +764,26 @@ export const BookLibraryGallery: React.FC<BookLibraryGalleryProps> = ({
                                       ))}
                                     </tr>
                                   </thead>
-                                  <tbody className="divide-y divide-[#EEF3EC] text-[#3E4C3B]">
+                                  <tbody className="divide-y divide-[#F5EAE7] text-[#354B50]">
                                     {RAZ_KIDS_LEVEL_SPECS.map((spec) => (
                                       <tr
                                         key={spec.id}
                                         onClick={() => handleOpenBookDetail(spec.id)}
-                                        className="cursor-pointer transition-colors hover:bg-[#F7FBF5]"
+                                        className="cursor-pointer transition-colors hover:bg-[#FDF7F5]"
                                       >
-                                        <td className="px-3 py-2 font-bold text-[#2F3E2D]">
-                                          Level {spec.levelCode}
+                                        <td className="px-3 py-2 font-bold text-[#1B3A42]">
+                                          {spec.levelCode}
                                         </td>
-                                        <td className="px-3 py-2 tabular-nums text-[#556651]">
+                                        <td className="px-3 py-2 tabular-nums text-[#4E6970]">
                                           {spec.ageRange}
                                         </td>
-                                        <td className="px-3 py-2 tabular-nums text-[#556651]">
+                                        <td className="px-3 py-2 tabular-nums text-[#4E6970]">
                                           {spec.wordsPerBook} · {spec.lexileRange}
                                         </td>
-                                        <td className="px-3 py-2 font-medium text-[#3F6B3C]">
+                                        <td className="px-3 py-2 font-medium text-[#2F7556]">
                                           {spec.pairedPhonics}
                                         </td>
-                                        <td className="px-3 py-2 font-bold tabular-nums text-[#6E4E10]">
+                                        <td className="px-3 py-2 font-bold tabular-nums text-[#9A4234]">
                                           {spec.recommendedSessions} {rkUnits.sessions} ({spec.sessionDurationLabel.replace('buổi', rkUnits.perClass)})
                                         </td>
                                       </tr>
@@ -771,12 +795,80 @@ export const BookLibraryGallery: React.FC<BookLibraryGalleryProps> = ({
                           </div>
                         )}
 
-                        {/* Horizontal Museum Exhibition Shelf Row */}
+                        {/* MOBILE (< sm): Single-book looping spotlight carousel with Left/Right circular arrows */}
+                        <div className="mt-5 sm:hidden">
+                          <div className="relative flex items-center gap-2">
+                            {entries.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => stepMobileShelf(series.id, entries.length, -1)}
+                                data-testid={`shelf-mobile-prev-${series.id}`}
+                                aria-label={`Previous book in ${series.title}`}
+                                className="kp-pressable flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 bg-white text-[#1E3B42] shadow-md cursor-pointer"
+                                style={{ borderColor: palette.border }}
+                              >
+                                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                              </button>
+                            )}
+                            <div
+                              key={activeMobileEntry.level.id}
+                              className="kp-motion-panel min-w-0 flex-1"
+                            >
+                              <BookPedestalCard
+                                entry={activeMobileEntry}
+                                ui={ui}
+                                onSelect={handleOpenBookDetail}
+                              />
+                            </div>
+                            {entries.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => stepMobileShelf(series.id, entries.length, 1)}
+                                data-testid={`shelf-mobile-next-${series.id}`}
+                                aria-label={`Next book in ${series.title}`}
+                                className="kp-pressable flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 bg-white text-[#1E3B42] shadow-md cursor-pointer"
+                                style={{ borderColor: palette.border }}
+                              >
+                                <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                              </button>
+                            )}
+                          </div>
+                          {entries.length > 1 && (
+                            <div className="mt-3 flex items-center justify-center gap-2">
+                              <div className="flex items-center gap-1.5">
+                                {entries.map((entry, idx) => (
+                                  <button
+                                    key={entry.level.id}
+                                    type="button"
+                                    onClick={() =>
+                                      setMobileSlideBySeries((prev) => ({
+                                        ...prev,
+                                        [series.id]: idx,
+                                      }))
+                                    }
+                                    aria-label={`Book ${idx + 1} of ${entries.length}`}
+                                    className="h-2 rounded-full transition-all cursor-pointer"
+                                    style={{
+                                      width: idx === mobileIdx ? 20 : 8,
+                                      backgroundColor:
+                                        idx === mobileIdx ? palette.accent : '#CFDDE2',
+                                    }}
+                                  />
+                                ))}
+                              </div>
+                              <span className="text-[11px] font-bold text-[#526D75] tabular-nums">
+                                {mobileIdx + 1} / {entries.length}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* DESKTOP (>= sm): Airy Horizontal Museum Shelf Row */}
                         <div
                           ref={(node) => {
                             shelfRowRefs.current[series.id] = node;
                           }}
-                          className="mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 sm:gap-5"
+                          className="mt-5 hidden snap-x snap-mandatory gap-5 overflow-x-auto pb-2 sm:flex"
                         >
                           {entries.map((entry) => (
                             <div key={entry.level.id} className="snap-start">
@@ -797,7 +889,7 @@ export const BookLibraryGallery: React.FC<BookLibraryGalleryProps> = ({
           </div>
         )
       ) : activeTab === 'phonicsRoadmap' ? (
-        <div className="kp-motion-panel relative flex-1 overflow-y-auto bg-[#FCF9F0] px-4 py-6 sm:px-6">
+        <div className="kp-motion-panel relative flex-1 overflow-x-hidden overflow-y-auto bg-[#F4F8FA] px-4 py-6 sm:px-6">
           <FeltMotifWatermark variant="study" />
           <div className="relative z-10 mx-auto max-w-4xl">
             <CurriculumRoadmap
@@ -863,7 +955,7 @@ export const BookLibraryGallery: React.FC<BookLibraryGalleryProps> = ({
           </div>
         </div>
       ) : (
-        <div className="kp-motion-panel relative flex-1 overflow-y-auto bg-[#FCF9F0] px-4 py-6 sm:px-6">
+        <div className="kp-motion-panel relative flex-1 overflow-x-hidden overflow-y-auto bg-[#F4F8FA] px-4 py-6 sm:px-6">
           <FeltMotifWatermark variant="study" />
           <div className="relative z-10 mx-auto max-w-5xl space-y-6">
             <SmartPlacementAdvisor

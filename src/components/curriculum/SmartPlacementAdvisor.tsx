@@ -115,7 +115,7 @@ const ADVISOR_UI: Record<LangCode, AdvisorLocale> = {
     selectSkillHint: 'Vui lòng chọn kỹ năng ở Bước 1 trước khi xem kết quả.',
     skills: {
       phonics: { label: 'Phonics & Bật âm', desc: 'Đánh vần, ghép từ & đọc chuẩn từ gốc' },
-      reading: { label: 'Đọc hiểu · Read & Play', desc: 'Nghe – đọc truyện Raz-Kids & chơi theo sách' },
+      reading: { label: 'Đọc hiểu · Read & Play', desc: 'Đọc Oxford Reading Tree & luôn trả lời câu hỏi sau khi đọc' },
       writing: { label: 'Viết & Ngữ pháp', desc: 'Viết câu, đoạn văn chuẩn với Great Writing' },
       montessori: { label: 'Montessori Sớm', desc: 'Giáo cụ trực quan, giác quan · chỉ Offline' },
       mixed: { label: 'Kết hợp 2 kỹ năng', desc: 'Mix linh hoạt theo mục tiêu của bé' },
@@ -176,7 +176,7 @@ const ADVISOR_UI: Record<LangCode, AdvisorLocale> = {
     selectSkillHint: 'Choose a focus skill in Step 1 first.',
     skills: {
       phonics: { label: 'Phonics & Sounds', desc: 'Decoding, blending & pronunciation' },
-      reading: { label: 'Reading · Read & Play', desc: 'Raz-Kids stories paired with story play' },
+      reading: { label: 'Reading · Read & Play', desc: 'Oxford Reading Tree stories with post-reading Q&A' },
       writing: { label: 'Writing & Grammar', desc: 'Sentences to essays with Great Writing' },
       montessori: { label: 'Early Montessori', desc: 'Hands-on sensory · Offline only' },
       mixed: { label: 'Mixed Skills', desc: 'Blend 2 tracks around your child’s goals' },
@@ -237,7 +237,7 @@ const ADVISOR_UI: Record<LangCode, AdvisorLocale> = {
     selectSkillHint: '먼저 1단계에서 집중할 영역을 선택해 주세요.',
     skills: {
       phonics: { label: 'Phonics · 발음', desc: '음가·블렌딩·읽기 기초' },
-      reading: { label: 'Read & Play · 독해', desc: 'Raz-Kids 그림책과 줄거리 놀이' },
+      reading: { label: 'Read & Play · 독해', desc: 'Oxford Reading Tree 스토리와 독후 질의응답' },
       writing: { label: '쓰기 & 문법', desc: 'Great Writing 문장·단락·에세이' },
       montessori: { label: '몬테소리', desc: '감각·실물 활동 · 오프라인 전용' },
       mixed: { label: '혼합 코스', desc: '아이에게 맞춰 2가지 영역 결합' },
@@ -298,7 +298,7 @@ const ADVISOR_UI: Record<LangCode, AdvisorLocale> = {
     selectSkillHint: '请先在步骤 1 选择希望重点培养的技能。',
     skills: {
       phonics: { label: 'Phonics 自然拼读', desc: '发音、拼读与自主阅读基础' },
-      reading: { label: 'Read & Play 阅读', desc: 'Raz-Kids 分级阅读与故事互动' },
+      reading: { label: 'Read & Play 阅读', desc: 'Oxford Reading Tree 分级故事与读后问答' },
       writing: { label: '写作与语法', desc: 'Great Writing 句子到学术作文' },
       montessori: { label: '早期蒙特梭利', desc: '感官教具与自理 · 仅限线下' },
       mixed: { label: '双技能组合', desc: '根据孩子目标灵活搭配两项' },
@@ -359,7 +359,7 @@ const ADVISOR_UI: Record<LangCode, AdvisorLocale> = {
     selectSkillHint: '先にステップ1で伸ばしたいスキルを選んでください。',
     skills: {
       phonics: { label: 'Phonics・発音', desc: '音・ブレンディング・読みの基礎' },
-      reading: { label: 'Read & Play・読解', desc: 'Raz-Kids絵本と物語連動あそび' },
+      reading: { label: 'Read & Play・読解', desc: 'Oxford Reading Treeの物語と読後の質問練習' },
       writing: { label: 'ライティング・文法', desc: 'Great Writingで文からエッセイへ' },
       montessori: { label: 'モンテッソーリ', desc: '感覚教具・対面限定プログラム' },
       mixed: { label: 'ミックス受講', desc: '目標に合わせて2分野を組み合わせ' },
@@ -415,37 +415,37 @@ function computeRecommendation(
           : lang === 'ja'
           ? '現在の音・読みの段階にぴったりです。授業・まとめ・家庭復習の3ステップで確実に定着します。'
           : 'Matches your child’s current decoding stage with the Student Book + Workbook + Homework cycle.',
-      nextStepNote: level >= 4 ? 'Read & Play · Raz-Kids' : 'Oxford Phonics World',
+      nextStepNote: level >= 4 ? 'Read & Play · Oxford Reading Tree' : 'Oxford Phonics World',
       accentHex: '#D15B6C',
     };
   }
 
   if (skill === 'reading') {
     const map = [
-      { id: 'level-raz-aa', label: 'Raz-Kids · Level aa', sessions: '12–16' },
-      { id: 'level-raz-a', label: 'Raz-Kids · Level A–B', sessions: '14–18' },
-      { id: 'level-raz-c', label: 'Raz-Kids · Level C–D', sessions: '16–22' },
-      { id: 'level-raz-eg', label: 'Raz-Kids · Level E–J', sessions: '18–26' },
+      { id: 'raz-aa', label: 'Oxford Reading Tree · Stage 1+', sessions: '12–16' },
+      { id: 'raz-a', label: 'Oxford Reading Tree · Stage 2–3', sessions: '14–18' },
+      { id: 'raz-c', label: 'Oxford Reading Tree · Stage 4–5', sessions: '16–22' },
+      { id: 'raz-eg', label: 'Oxford Reading Tree · Stage 6–9', sessions: '18–26' },
     ];
     const picked = map[comfortIdx] ?? map[0];
     return {
       bookTitle: `${picked.label} · Read & Play`,
-      seriesSubtitle: 'Learning A-Z (Kids A-Z)',
+      seriesSubtitle: 'Oxford University Press · Biff, Chip, Kipper & Floppy',
       targetLevelId: picked.id,
       planId: 'read-and-play',
       sessionsSummary: `${picked.sessions} ${lang === 'vi' ? 'buổi' : lang === 'ko' ? '회' : lang === 'zh' ? '课时' : lang === 'ja' ? '回' : 'sessions'}`,
       scheduleSummary: perWeekText,
       whyFit:
         lang === 'vi'
-          ? 'Mỗi hoạt động Play trên lớp bám sát đúng cuốn sách bé vừa Read — giúp nhớ từ vựng sâu, phản xạ kể chuyện tự nhiên và yêu thích đọc sách.'
+          ? 'Sau mỗi cuốn truyện Oxford Reading Tree, bé luôn trả lời câu hỏi đọc hiểu (Who/What/Where/Why) và chơi đóng vai theo tình tiết — giúp hiểu sâu, nhớ từ và phản xạ kể chuyện tự nhiên.'
           : lang === 'ko'
-          ? '모든 Play 활동이 방금 읽은 책의 줄거리에서 직접 이어져 자연스럽게 말하고 어휘를 오래 기억합니다.'
+          ? 'Oxford Reading Tree 한 권을 읽을 때마다 독후 질문(Who/What/Where/Why)에 답하고 역할 놀이를 진행해 어휘와 말하기가 자연스럽게 자랍니다.'
           : lang === 'zh'
-          ? '每次 Play 游戏均紧扣刚读完的绘本情节，帮助孩子深度记住词汇并自然开口复述。'
+          ? '每读完一本牛津阅读树，孩子都会回答读后理解问题（Who/What/Where/Why）并结合故事互动，深度掌握词汇与表达。'
           : lang === 'ja'
-          ? 'すべてのPlay活動が読んだ絵本の内容に直結し、語彙定着と自然な表現力を楽しく育てます。'
-          : 'Every Play activity builds directly on the story just read so vocabulary and storytelling stick.',
-      nextStepNote: 'Kids A-Z Listen → Read → Quiz',
+          ? 'Oxford Reading Treeを1冊読むたびに内容理解の質問（Who/What/Where/Why）に答え、物語遊びで語彙と表現力を定着させます。'
+          : 'After every Oxford Reading Tree story, children answer comprehension questions (Who/What/Where/Why) and act out key scenes so vocabulary and storytelling stick.',
+      nextStepNote: 'Read → Answer Questions → Role Play',
       accentHex: '#5D8753',
     };
   }
@@ -518,7 +518,7 @@ function computeRecommendation(
         : comfortIdx === 0
         ? 'Oxford Phonics World + Arts & Craft'
         : comfortIdx === 1
-        ? 'Read & Play (Raz-Kids) + Speaking'
+        ? 'Read & Play (Oxford Reading Tree) + Speaking'
         : 'Oxford Phonics World + Great Writing Foundations',
     seriesSubtitle: lang === 'vi' ? 'Ưu đãi 5% cho buổi 2 tiếng & 10% gói 5 buổi' : '5% off 2h combo · 10% off 5 sessions',
     targetLevelId: comfortIdx === 2 ? 'gw-f' : 'level-opw-1',

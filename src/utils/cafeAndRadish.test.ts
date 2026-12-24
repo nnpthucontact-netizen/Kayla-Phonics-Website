@@ -116,7 +116,7 @@ test('Server radish moderation queue, media upload, study-date edits, and cafe p
         childName: 'Bé Ken',
         childAge: '6 tuổi',
         schoolName: 'BIS (Quận 2)',
-        levels: ['Raz-Kids · Level A'],
+        levels: ['Oxford Reading Tree · Stage 2'],
         quote: 'Con rất thích chơi đóng vai theo truyện sau mỗi buổi học Read and Play!',
         mediaUrl: uploadJson.url,
         mediaKind: uploadJson.kind,

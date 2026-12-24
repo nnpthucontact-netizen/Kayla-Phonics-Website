@@ -89,7 +89,7 @@ const GARDEN_PUBLIC_UI: Record<
     categories: {
       pink_radish: 'Oxford Phonics World',
       white_daikon: 'Montessori Song ngữ',
-      purple_radish: 'Read & Play · Raz-Kids',
+      purple_radish: 'Read & Play · Oxford Reading Tree',
       golden_radish: 'Great Writing & Spark',
       orange_radish: 'Arts & Craft · Bé <1t',
       mint_radish: 'Gói Kết Hợp & Khác',
@@ -124,7 +124,7 @@ const GARDEN_PUBLIC_UI: Record<
     categories: {
       pink_radish: 'Oxford Phonics World',
       white_daikon: 'Bilingual Montessori',
-      purple_radish: 'Read & Play · Raz-Kids',
+      purple_radish: 'Read & Play · Oxford Reading Tree',
       golden_radish: 'Great Writing & Spark',
       orange_radish: 'Arts & Craft · Under 1',
       mint_radish: 'Mixed Packages & Others',
@@ -159,7 +159,7 @@ const GARDEN_PUBLIC_UI: Record<
     categories: {
       pink_radish: 'Oxford Phonics World',
       white_daikon: '이중언어 몬테소리',
-      purple_radish: 'Read & Play · Raz-Kids',
+      purple_radish: 'Read & Play · Oxford Reading Tree',
       golden_radish: 'Great Writing & Spark',
       orange_radish: 'Arts & Craft · 영아',
       mint_radish: '결합 과정 및 기타',
@@ -194,7 +194,7 @@ const GARDEN_PUBLIC_UI: Record<
     categories: {
       pink_radish: 'Oxford Phonics World',
       white_daikon: '双语蒙特梭利',
-      purple_radish: 'Read & Play · Raz-Kids',
+      purple_radish: 'Read & Play · Oxford Reading Tree',
       golden_radish: 'Great Writing & Spark',
       orange_radish: 'Arts & Craft · 1岁以下',
       mint_radish: '组合课程及其他',
@@ -229,7 +229,7 @@ const GARDEN_PUBLIC_UI: Record<
     categories: {
       pink_radish: 'Oxford Phonics World',
       white_daikon: 'バイリンガル・モンテッソーリ',
-      purple_radish: 'Read & Play · Raz-Kids',
+      purple_radish: 'Read & Play · Oxford Reading Tree',
       golden_radish: 'Great Writing & Spark',
       orange_radish: 'Arts & Craft · 1歳未満',
       mint_radish: 'ミックスコース・その他',
@@ -257,7 +257,7 @@ const GARDEN_PUBLIC_UI: Record<
 
 const LEVEL_GROUPS: FeedbackLevelOption['group'][] = [
   'Oxford Phonics',
-  'Read & Play · Raz-Kids',
+  'Read & Play · Oxford Reading Tree',
   'Great Writing',
   'Montessori',
   'Khác',

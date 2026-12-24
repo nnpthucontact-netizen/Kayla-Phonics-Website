@@ -21,8 +21,14 @@ export interface InspirationLocaleData {
   homeActionHeading: string;
   ctaToCurriculum: string;
   ctaToTrial: string;
+  tiktokEyebrow: string;
+  tiktokTitle: string;
+  tiktokDesc: string;
+  tiktokCta: string;
   articles: InspirationArticle[];
 }
+
+export const KAYLA_TIKTOK_URL = 'https://www.tiktok.com/@kaylaphonics?_r=1&_t=ZS-9CU6EUzJ9Oc';
 
 export const INSPIRATION_CONTENT: Record<ValidLangCode, InspirationLocaleData> = {
   vi: {
@@ -39,6 +45,10 @@ export const INSPIRATION_CONTENT: Record<ValidLangCode, InspirationLocaleData> =
     homeActionHeading: 'Thử ngay tại nhà (5 phút)',
     ctaToCurriculum: 'Xem lộ trình học chi tiết',
     ctaToTrial: 'Đặt lịch tư vấn / học thử 1:1',
+    tiktokEyebrow: 'Video ngắn hàng ngày · TikTok',
+    tiktokTitle: 'Theo dõi cô Kayla trên TikTok @kaylaphonics',
+    tiktokDesc: 'Xem nhanh mẹo phát âm Phonics, cách ghép vần, hoạt động Montessori tại nhà và khoảnh khắc học vui cùng bé.',
+    tiktokCta: 'Mở TikTok @kaylaphonics',
     articles: [
       {
         id: 'phonics-vs-memorizing',
@@ -120,6 +130,10 @@ export const INSPIRATION_CONTENT: Record<ValidLangCode, InspirationLocaleData> =
     homeActionHeading: '5-Minute Try at Home',
     ctaToCurriculum: 'Explore Curriculum Roadmap',
     ctaToTrial: 'Book a 1:1 Trial / Consultation',
+    tiktokEyebrow: 'Daily Short Videos · TikTok',
+    tiktokTitle: 'Follow Kayla on TikTok @kaylaphonics',
+    tiktokDesc: 'Bite-sized Phonics tips, sound blending demos, at-home Montessori play ideas, and joyful 1:1 classroom snippets.',
+    tiktokCta: 'Visit TikTok @kaylaphonics',
     articles: [
       {
         id: 'phonics-vs-memorizing',
@@ -201,6 +215,10 @@ export const INSPIRATION_CONTENT: Record<ValidLangCode, InspirationLocaleData> =
     homeActionHeading: '집에서 바로 해보기 (5분)',
     ctaToCurriculum: '커리큘럼 로드맵 보기',
     ctaToTrial: '1:1 체험·상담 신청하기',
+    tiktokEyebrow: '매일 짧은 영상 · TikTok',
+    tiktokTitle: 'TikTok @kaylaphonics 팔로우하기',
+    tiktokDesc: '파닉스 발음 팁, 블렌딩 연습법, 집에서 하는 몬테소리 놀이 영상을 간편하게 만나보세요.',
+    tiktokCta: 'TikTok @kaylaphonics 열기',
     articles: [
       {
         id: 'phonics-vs-memorizing',
@@ -277,6 +295,10 @@ export const INSPIRATION_CONTENT: Record<ValidLangCode, InspirationLocaleData> =
     homeActionHeading: '在家 5 分钟试试看',
     ctaToCurriculum: '查看分阶段课程路线',
     ctaToTrial: '预约 1对1 试听咨询',
+    tiktokEyebrow: '每日短视频 · TikTok',
+    tiktokTitle: '关注 TikTok @kaylaphonics',
+    tiktokDesc: '轻松观看自然拼读发音技巧、拼读示范、居家蒙氏小游戏与欢乐课堂片段。',
+    tiktokCta: '打开 TikTok @kaylaphonics',
     articles: [
       {
         id: 'phonics-vs-memorizing',
@@ -353,6 +375,10 @@ export const INSPIRATION_CONTENT: Record<ValidLangCode, InspirationLocaleData> =
     homeActionHeading: 'お家で5分チャレンジ',
     ctaToCurriculum: 'カリキュラム工程表を見る',
     ctaToTrial: '1対1 体験・相談を申し込む',
+    tiktokEyebrow: '毎日のショート動画 · TikTok',
+    tiktokTitle: 'TikTok @kaylaphonics をフォロー',
+    tiktokDesc: 'フォニックスの発音コツやブレンディング実践、お家モンテッソーリ遊びを短い動画でご紹介しています。',
+    tiktokCta: 'TikTok @kaylaphonics を見る',
     articles: [
       {
         id: 'phonics-vs-memorizing',

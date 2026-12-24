@@ -1,6 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, BookOpen, CheckCircle2, Clock, Lightbulb, Sparkles } from 'lucide-react';
-import { INSPIRATION_CONTENT, InspirationCategory } from '../data/inspirationContent';
+import { ArrowRight, BookOpen, CheckCircle2, Clock, ExternalLink, Lightbulb, Sparkles } from 'lucide-react';
+import {
+  INSPIRATION_CONTENT,
+  InspirationCategory,
+  KAYLA_TIKTOK_URL,
+} from '../data/inspirationContent';
 import { LangCode, TOWN_TRANSLATIONS } from '../data/translations';
 import { ContactChannelsBar } from './ContactChannelsBar';
 import { LandmarkModalShell } from './LandmarkModalShell';
@@ -70,6 +74,41 @@ export const InspirationModal: React.FC<InspirationModalProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Official TikTok @kaylaphonics Showcase Card */}
+      <a
+        href={KAYLA_TIKTOK_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-testid="inspiration-tiktok-link"
+        className="kp-pressable mb-4 flex flex-col gap-3 rounded-2xl border-2 border-[#C8DCE4] bg-gradient-to-r from-[#172126] via-[#1C2A32] to-[#23323C] p-4 text-white shadow-sm transition-transform hover:scale-[1.005] sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div className="flex items-start gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/12 ring-1 ring-white/25">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M16.5 3v3.1c1.1 1 2.4 1.6 3.9 1.7V11c-1.5-.1-2.8-.6-3.9-1.4V15a5.5 5.5 0 1 1-4.7-5.4v3.3a2.3 2.3 0 1 0 1.6 2.2V3h3.1Z"
+                fill="#FFFFFF"
+              />
+            </svg>
+          </span>
+          <div className="min-w-0">
+            <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#8FE5EA]">
+              {content.tiktokEyebrow}
+            </div>
+            <div className="font-display text-sm font-bold text-white sm:text-base">
+              {content.tiktokTitle}
+            </div>
+            <p className="mt-0.5 text-xs leading-relaxed text-white/80">
+              {content.tiktokDesc}
+            </p>
+          </div>
+        </div>
+        <span className="inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-xl bg-[#FE2C55] px-4 py-2 text-xs font-bold text-white shadow-xs sm:self-center">
+          <span>{content.tiktokCta}</span>
+          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+        </span>
+      </a>
 
       {/* Category Filter */}
       <div

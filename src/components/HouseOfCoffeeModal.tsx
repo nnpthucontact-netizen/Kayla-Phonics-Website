@@ -1,10 +1,16 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Copy,
   ExternalLink,
+  Globe,
   HeartHandshake,
   Lock,
   Mail,
@@ -13,6 +19,7 @@ import {
   Sparkles,
   Users,
   X,
+  ZoomIn,
 } from 'lucide-react';
 import { ARRI_CONTACT, ARRI_PROFILE } from '../data/arriProfile';
 import {
@@ -67,9 +74,15 @@ const ABOUT_UI: Record<
     partnerGreeting: (name: string, specialty: string) => string;
     extraTablesHeading: string;
     tabs: Record<KaylaTab, string>;
+    prevPageShort: string;
+    nextPageShort: string;
     roleLine: string;
     hostTag: string;
     partnerTag: string;
+    orgIntroLabel: string;
+    orgPrestigeLabel: string;
+    roleDetailLabel: string;
+    viewProofLabel: string;
     mbtiHeading: string;
     mbtiSub: string;
     mbtiBadgeLabel: string;
@@ -101,9 +114,15 @@ const ABOUT_UI: Record<
       journey: 'Hành trình giảng dạy',
       education: 'Học vấn và kinh nghiệm',
     },
+    prevPageShort: 'Trang trước',
+    nextPageShort: 'Trang sau',
     roleLine: 'Gia sư Tiếng Anh 1:1 · Mầm non & Tiểu học · ENTP',
     hostTag: 'Chủ quán',
     partnerTag: 'Gia sư liên kết',
+    orgIntroLabel: 'Giới thiệu tổ chức',
+    orgPrestigeLabel: 'Quy mô & Tầm vóc',
+    roleDetailLabel: 'Vai trò & Thành tích',
+    viewProofLabel: 'Xem ảnh chứng nhận / hoạt động',
     mbtiHeading: 'Tính cách MBTI · ENTP',
     mbtiSub: 'Người Khám Phá Ý Tưởng — Sôi nổi, sáng tạo, tư duy logic & linh hoạt',
     mbtiBadgeLabel: 'Hồ sơ tự chia sẻ',
@@ -161,9 +180,15 @@ const ABOUT_UI: Record<
       journey: 'Teaching Journey',
       education: 'Education & Experience',
     },
+    prevPageShort: 'Previous',
+    nextPageShort: 'Next',
     roleLine: '1:1 English Tutor · Preschool & Primary · ENTP',
     hostTag: 'Host',
     partnerTag: 'Partner Tutor',
+    orgIntroLabel: 'About the organization',
+    orgPrestigeLabel: 'Scale & Prestige',
+    roleDetailLabel: 'My Role & Achievement',
+    viewProofLabel: 'View certificate / photo',
     mbtiHeading: 'MBTI Personality · ENTP',
     mbtiSub: 'The Debater / Idea Explorer — Energetic, inventive, logical & adaptable',
     mbtiBadgeLabel: 'Self-reported',
@@ -221,9 +246,15 @@ const ABOUT_UI: Record<
       journey: '교육 여정',
       education: '학력 및 경력',
     },
+    prevPageShort: '이전 쪽',
+    nextPageShort: '다음 쪽',
     roleLine: '1:1 영어 튜터 · 유아 및 초등 · ENTP',
     hostTag: '호스트',
     partnerTag: '연계 튜터',
+    orgIntroLabel: '기관 소개',
+    orgPrestigeLabel: '규모 및 위상',
+    roleDetailLabel: '담당 역할 및 성과',
+    viewProofLabel: '활동 / 인증 사진 크게 보기',
     mbtiHeading: 'MBTI 성격 유형 · ENTP',
     mbtiSub: '아이디어 탐험가 — 밝은 에너지, 창의력, 논리적 구조, 유연함',
     mbtiBadgeLabel: '본인 소개',
@@ -253,9 +284,15 @@ const ABOUT_UI: Record<
       journey: '教学历程',
       education: '学历与经验',
     },
+    prevPageShort: '上一页',
+    nextPageShort: '下一页',
     roleLine: '1对1 英语导师 · 幼儿与小学 · ENTP',
     hostTag: '店主',
     partnerTag: '合作导师',
+    orgIntroLabel: '机构简介',
+    orgPrestigeLabel: '规模与影响力',
+    roleDetailLabel: '担任角色与成果',
+    viewProofLabel: '查看大图',
     mbtiHeading: 'MBTI 性格 · ENTP',
     mbtiSub: '灵感探索家 — 活泼外向、充满创意、逻辑清晰、灵活应变',
     mbtiBadgeLabel: '自我介绍',
@@ -285,9 +322,15 @@ const ABOUT_UI: Record<
       journey: '指導経歴',
       education: '学歴・経験',
     },
+    prevPageShort: '前のページ',
+    nextPageShort: '次のページ',
     roleLine: '1対1 英語チューター · 幼児・小学生 · ENTP',
     hostTag: 'ホスト',
     partnerTag: '連携チューター',
+    orgIntroLabel: '組織紹介',
+    orgPrestigeLabel: '規模・実績',
+    roleDetailLabel: '担当役割・成果',
+    viewProofLabel: '写真を拡大表示',
     mbtiHeading: 'MBTI 性格タイプ · ENTP',
     mbtiSub: 'アイデア探求家 — 明るい行動力・創造性・論理的思考・柔軟さ',
     mbtiBadgeLabel: '自己紹介',
@@ -337,10 +380,51 @@ export const HouseOfCoffeeModal: React.FC<HouseOfCoffeeModalProps> = ({
 
   const [tab, setTab] = useState<KaylaTab>('basic');
   const [arriTab, setArriTab] = useState<KaylaTab>('basic');
+  const [flipDir, setFlipDir] = useState<'next' | 'prev'>('next');
+  const [mobileStageIdx, setMobileStageIdx] = useState(0);
+  const [mobileSlideDir, setMobileSlideDir] = useState<'next' | 'prev'>('next');
+  const stageTouchStartX = useRef<number | null>(null);
+  const bookTouchStartX = useRef<number | null>(null);
+  const [copiedKakao, setCopiedKakao] = useState<string | null>(null);
   const [partners, setPartners] = useState<CafePartnerRecord[]>([]);
   const [spotlight, setSpotlight] = useState<SpotlightTarget | null>(null);
   const [ownerOpen, setOwnerOpen] = useState(false);
+  const [proofLightbox, setProofLightbox] = useState<{ src: string; caption: string } | null>(null);
   const arriContent = ARRI_PROFILE[lang] ?? ARRI_PROFILE.vi;
+
+  const TAB_ORDER: KaylaTab[] = ['basic', 'journey', 'education'];
+
+  const switchKaylaTab = (next: KaylaTab) => {
+    if (next === tab) return;
+    setFlipDir(TAB_ORDER.indexOf(next) > TAB_ORDER.indexOf(tab) ? 'next' : 'prev');
+    setTab(next);
+  };
+
+  const switchArriTab = (next: KaylaTab) => {
+    if (next === arriTab) return;
+    setFlipDir(TAB_ORDER.indexOf(next) > TAB_ORDER.indexOf(arriTab) ? 'next' : 'prev');
+    setArriTab(next);
+  };
+
+  const handleCopyKakao = async (idValue: string) => {
+    try {
+      await navigator.clipboard.writeText(idValue);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = idValue;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+    setCopiedKakao(idValue);
+    window.setTimeout(() => setCopiedKakao(null), 2000);
+  };
 
   const loadPartners = useCallback(async () => {
     try {
@@ -362,18 +446,36 @@ export const HouseOfCoffeeModal: React.FC<HouseOfCoffeeModalProps> = ({
     void loadPartners();
   }, [loadPartners, open]);
 
-  // Capture Escape when spotlight is open so only the spotlight closes first
+  // Capture Escape & Left/Right arrow keys when the sketchbook spotlight is open
   useEffect(() => {
     if (!spotlight) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
-        setSpotlight(null);
+        if (proofLightbox) {
+          setProofLightbox(null);
+        } else {
+          setSpotlight(null);
+        }
+      } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const delta = e.key === 'ArrowRight' ? 1 : -1;
+        setFlipDir(delta > 0 ? 'next' : 'prev');
+        if (spotlight.kind === 'kayla') {
+          setTab((prev) => {
+            const idx = TAB_ORDER.indexOf(prev);
+            return TAB_ORDER[(idx + delta + TAB_ORDER.length) % TAB_ORDER.length];
+          });
+        } else if (isArriTutor(spotlight.partner)) {
+          setArriTab((prev) => {
+            const idx = TAB_ORDER.indexOf(prev);
+            return TAB_ORDER[(idx + delta + TAB_ORDER.length) % TAB_ORDER.length];
+          });
+        }
       }
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [spotlight]);
+  }, [spotlight, proofLightbox]);
 
   // Featured right-seat tutor inside the 2D café scene (prefer Arri, else first partner)
   const featuredPartner = useMemo(() => {
@@ -402,6 +504,58 @@ export const HouseOfCoffeeModal: React.FC<HouseOfCoffeeModalProps> = ({
     );
   };
 
+  const stageEntries = useMemo<SpotlightTarget[]>(() => {
+    const list: SpotlightTarget[] = [{ kind: 'kayla' }];
+    for (const p of partners) {
+      list.push({ kind: 'partner', partner: p });
+    }
+    return list;
+  }, [partners]);
+
+  const safeMobileIdx = stageEntries.length > 0 ? mobileStageIdx % stageEntries.length : 0;
+  const activeMobileEntry = stageEntries[safeMobileIdx] ?? stageEntries[0];
+
+  const stepMobileStage = (delta: number) => {
+    if (stageEntries.length <= 1) return;
+    setMobileSlideDir(delta >= 0 ? 'next' : 'prev');
+    setMobileStageIdx((prev) => (prev + delta + stageEntries.length) % stageEntries.length);
+  };
+
+  const handleStageTouchStart = (e: React.TouchEvent) => {
+    stageTouchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleStageTouchEnd = (e: React.TouchEvent) => {
+    if (stageTouchStartX.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? stageTouchStartX.current;
+    const diff = endX - stageTouchStartX.current;
+    stageTouchStartX.current = null;
+    if (Math.abs(diff) > 42) {
+      stepMobileStage(diff < 0 ? 1 : -1);
+    }
+  };
+
+  const handleBookTouchStart = (e: React.TouchEvent) => {
+    bookTouchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleBookTouchEnd = (e: React.TouchEvent, kind: 'kayla' | 'arri') => {
+    if (bookTouchStartX.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? bookTouchStartX.current;
+    const diff = endX - bookTouchStartX.current;
+    bookTouchStartX.current = null;
+    if (Math.abs(diff) > 54) {
+      const delta = diff < 0 ? 1 : -1;
+      if (kind === 'kayla') {
+        const i = TAB_ORDER.indexOf(tab);
+        switchKaylaTab(TAB_ORDER[(i + delta + TAB_ORDER.length) % TAB_ORDER.length]);
+      } else {
+        const i = TAB_ORDER.indexOf(arriTab);
+        switchArriTab(TAB_ORDER[(i + delta + TAB_ORDER.length) % TAB_ORDER.length]);
+      }
+    }
+  };
+
   return (
     <LandmarkModalShell
       open={open}
@@ -410,7 +564,7 @@ export const HouseOfCoffeeModal: React.FC<HouseOfCoffeeModalProps> = ({
       subtitle={ui.modalSubtitle}
       closeLabel={common.close}
       backToOverviewLabel={common.backToOverview}
-      accentBg="bg-[#F5EADC]"
+      accentBg="bg-[#EEF5F3]"
       maxWidthClass="max-w-5xl"
       watermarkVariant="cafe"
       theme="cafe"
@@ -421,7 +575,7 @@ export const HouseOfCoffeeModal: React.FC<HouseOfCoffeeModalProps> = ({
           aria-label="Manage"
           title="Manage"
           data-testid="cafe-owner-btn"
-          className="kp-pressable flex h-8 w-8 items-center justify-center rounded-xl border border-[#CBB390]/55 bg-white/85 text-[#6C5236] hover:bg-white cursor-pointer"
+          className="kp-pressable flex h-8 w-8 items-center justify-center rounded-xl border border-[#7FA89B]/45 bg-white/90 text-[#335C52] hover:bg-white cursor-pointer"
         >
           <Lock className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -438,10 +592,10 @@ export const HouseOfCoffeeModal: React.FC<HouseOfCoffeeModalProps> = ({
       />
 
       <div className="space-y-4" data-testid="about-kayla-editorial">
-        {/* Interactive Animated 2D Cozy Game Café Stage */}
-        <div className="relative overflow-hidden rounded-[28px] border-2 border-[#DEC8A8] bg-[#F5EAD7] shadow-[0_14px_38px_rgba(88,63,36,0.12)]">
+        {/* Interactive Animated 2D Cozy Game Café Stage (Desktop side-by-side + Mobile looping carousel) */}
+        <div className="relative overflow-hidden rounded-[28px] border-2 border-[#BBD4CC] bg-[#EDF4F2] shadow-[0_14px_34px_rgba(32,64,58,0.12)]">
           {/* Background + ambient animated layers */}
-          <div className="relative aspect-[16/10] min-h-[370px] max-h-[520px] w-full sm:min-h-[430px]">
+          <div className="relative aspect-[16/10] min-h-[430px] max-h-[520px] w-full sm:min-h-[430px]">
             <CozyCafeBg2D
               className={`h-full w-full object-cover object-center transition-all duration-300 ${
                 spotlight ? 'scale-[1.03] blur-[3px] brightness-75' : ''
@@ -449,23 +603,23 @@ export const HouseOfCoffeeModal: React.FC<HouseOfCoffeeModalProps> = ({
               alt="Tiệm Cafe Kayla Phonics"
             />
 
-            {/* Soft warm pendant lamp glows (animated gently like a cozy game GIF) */}
+            {/* Soft airy sunlight glows */}
             <div
               aria-hidden="true"
-              className="kp-lamp-glow pointer-events-none absolute left-[31%] top-[10%] h-24 w-24 rounded-full bg-[#FFE49B]/55 blur-2xl"
+              className="kp-lamp-glow pointer-events-none absolute left-[31%] top-[10%] h-24 w-24 rounded-full bg-[#FFF7D6]/45 blur-2xl"
             />
             <div
               aria-hidden="true"
-              className="kp-lamp-glow pointer-events-none absolute left-[74%] top-[8%] h-28 w-28 rounded-full bg-[#FFE08A]/50 blur-2xl"
+              className="kp-lamp-glow pointer-events-none absolute left-[74%] top-[8%] h-28 w-28 rounded-full bg-[#D8F3EE]/45 blur-2xl"
               style={{ animationDelay: '-2.2s' }}
             />
 
-            {/* Drifting golden sunlight motes */}
+            {/* Gentle light motes */}
             {SUN_MOTES.map((mote, i) => (
               <span
                 key={i}
                 aria-hidden="true"
-                className="kp-sunlight-mote pointer-events-none absolute rounded-full bg-[#FFF7D1]"
+                className="kp-sunlight-mote pointer-events-none absolute rounded-full bg-white/85"
                 style={{
                   top: mote.top,
                   left: mote.left,
@@ -479,32 +633,175 @@ export const HouseOfCoffeeModal: React.FC<HouseOfCoffeeModalProps> = ({
             {/* Gentle bottom gradient scrim for legible hint */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#3B2A1A]/55 via-[#3B2A1A]/15 to-transparent"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#1E3330]/55 via-[#1E3330]/15 to-transparent"
             />
 
-            {/* CLICKABLE ANIMATED CHARACTER 1: KAYLA PHONICS (Left sunlit window table) */}
+            {/* MOBILE (< sm): Single-character looping carousel with swipe + Left/Right arrows — ZERO overlap */}
+            <div
+              className="absolute inset-0 z-10 flex items-center justify-center px-12 pb-20 pt-5 sm:hidden touch-pan-y"
+              onTouchStart={handleStageTouchStart}
+              onTouchEnd={handleStageTouchEnd}
+            >
+              {stageEntries.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => stepMobileStage(-1)}
+                  data-testid="cafe-mobile-prev"
+                  aria-label="Previous tutor"
+                  className="kp-pressable absolute left-2.5 top-[44%] z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-white/95 text-[#234A42] shadow-lg cursor-pointer"
+                >
+                  <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                </button>
+              )}
+
+              {activeMobileEntry && (
+                activeMobileEntry.kind === 'kayla' ? (
+                  <button
+                    type="button"
+                    key={`mobile-kayla-${safeMobileIdx}`}
+                    onClick={() => {
+                      setFlipDir('next');
+                      setTab('basic');
+                      setSpotlight({ kind: 'kayla' });
+                    }}
+                    data-testid="cafe-mobile-char-kayla"
+                    className={`${mobileSlideDir === 'next' ? 'kp-carousel-slide-next' : 'kp-carousel-slide-prev'} group flex max-w-[230px] flex-col items-center cursor-pointer focus-visible:outline-none`}
+                    aria-label="Kayla Phonics"
+                  >
+                    <div className="mb-2.5 max-w-[220px] rounded-2xl border border-[#BBD4CC] bg-white/96 px-3 py-1.5 text-center text-[11px] font-bold text-[#23423B] shadow-md">
+                      {ui.kaylaBubble}
+                    </div>
+                    <div className="kp-char-breathe relative">
+                      <div className="h-[156px] w-[156px] overflow-hidden rounded-[30px] border-4 border-white bg-[#F3F8F6] shadow-[0_14px_30px_rgba(24,52,46,0.28)]">
+                        <KaylaCharacter2D
+                          className="h-full w-full object-cover object-top"
+                          alt="Kayla Phonics"
+                        />
+                      </div>
+                      <span
+                        aria-hidden="true"
+                        className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#EEF6F4] shadow-md"
+                      >
+                        <CafeDrinkCupSvg drinkType="latte" size={24} />
+                      </span>
+                    </div>
+                    <div className="mt-2.5 flex flex-col items-center rounded-xl border border-[#BBD4CC] bg-white/95 px-4 py-1 shadow-md">
+                      <span className="font-display text-sm font-bold leading-tight text-[#1E3B35]">
+                        Kayla Phonics
+                      </span>
+                      <span className="text-[10.5px] font-semibold text-[#3C7C66]">
+                        {ui.hostTag} · {getCafeDrinkLabel('latte', lang)}
+                      </span>
+                    </div>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    key={`mobile-${activeMobileEntry.partner.id}-${safeMobileIdx}`}
+                    onClick={() => {
+                      setFlipDir('next');
+                      setArriTab('basic');
+                      setSpotlight({ kind: 'partner', partner: activeMobileEntry.partner });
+                    }}
+                    data-testid={`cafe-mobile-char-${activeMobileEntry.partner.id}`}
+                    className={`${mobileSlideDir === 'next' ? 'kp-carousel-slide-next' : 'kp-carousel-slide-prev'} group flex max-w-[230px] flex-col items-center cursor-pointer focus-visible:outline-none`}
+                    aria-label={activeMobileEntry.partner.tutorName}
+                  >
+                    <div className="mb-2.5 max-w-[220px] rounded-2xl border border-[#B5D7C8] bg-white/96 px-3 py-1.5 text-center text-[11px] font-bold text-[#21463A] shadow-md">
+                      {ui.partnerBubble(activeMobileEntry.partner.tutorName)}
+                    </div>
+                    <div className="kp-char-breathe-alt relative">
+                      <div className="h-[156px] w-[156px] overflow-hidden rounded-[30px] border-4 border-white bg-[#F2F8F5] shadow-[0_14px_30px_rgba(24,52,46,0.28)]">
+                        {renderPartnerPortrait(
+                          activeMobileEntry.partner,
+                          'h-full w-full object-cover object-top'
+                        )}
+                      </div>
+                      <span
+                        aria-hidden="true"
+                        className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#EEF6F2] shadow-md"
+                      >
+                        <CafeDrinkCupSvg
+                          drinkType={activeMobileEntry.partner.drinkType || 'genmaicha'}
+                          size={24}
+                        />
+                      </span>
+                    </div>
+                    <div className="mt-2.5 flex flex-col items-center rounded-xl border border-[#B5D7C8] bg-white/95 px-4 py-1 shadow-md">
+                      <span className="font-display text-sm font-bold leading-tight text-[#1E3D34]">
+                        {activeMobileEntry.partner.tutorName}
+                      </span>
+                      <span className="text-[10.5px] font-semibold text-[#3C7C66] whitespace-nowrap">
+                        {ui.partnerTag} ·{' '}
+                        {getCafeDrinkLabel(activeMobileEntry.partner.drinkType || 'genmaicha', lang)}
+                      </span>
+                    </div>
+                  </button>
+                )
+              )}
+
+              {stageEntries.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => stepMobileStage(1)}
+                  data-testid="cafe-mobile-next"
+                  aria-label="Next tutor"
+                  className="kp-pressable absolute right-2.5 top-[44%] z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-white/95 text-[#234A42] shadow-lg cursor-pointer"
+                >
+                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                </button>
+              )}
+
+              {/* Compact dot + counter indicator cleanly lifted above bottom guidance bar */}
+              {stageEntries.length > 1 && (
+                <div className="absolute bottom-14 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#CBE0D8] bg-white/95 px-3 py-1 shadow-sm">
+                  <div className="flex items-center gap-1.5">
+                    {stageEntries.map((entry, idx) => (
+                      <button
+                        key={entry.kind === 'kayla' ? 'dot-kayla' : `dot-${entry.partner.id}`}
+                        type="button"
+                        onClick={() => {
+                          setMobileSlideDir(idx >= safeMobileIdx ? 'next' : 'prev');
+                          setMobileStageIdx(idx);
+                        }}
+                        aria-label={`Slide ${idx + 1}`}
+                        className={`h-2 rounded-full transition-all cursor-pointer ${
+                          idx === safeMobileIdx ? 'w-5 bg-[#3A846C]' : 'w-2 bg-[#B5CCC4]'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <span
+                    data-testid="cafe-mobile-counter"
+                    className="border-l border-[#D5E6DF] pl-2 text-[10px] font-bold text-[#3C6A5C] tabular-nums"
+                  >
+                    {safeMobileIdx + 1} / {stageEntries.length}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* DESKTOP (>= sm): Both seated tutor characters side by side */}
             <button
               type="button"
               onClick={() => {
+                setFlipDir('next');
                 setTab('basic');
                 setSpotlight({ kind: 'kayla' });
               }}
               data-testid="cafe-char-kayla"
-              className="group absolute bottom-[11%] left-[14%] sm:left-[20%] z-10 flex flex-col items-center cursor-pointer focus-visible:outline-none"
+              className="group absolute bottom-[11%] left-[18%] z-10 hidden sm:flex flex-col items-center cursor-pointer focus-visible:outline-none md:left-[20%]"
               aria-label="Kayla Phonics"
             >
-              {/* Floating comic speech bubble (clickable as part of the character button) */}
-              <div className="kp-speech-bounce absolute -top-11 left-1/2 whitespace-nowrap rounded-2xl border border-[#D4C3A3] bg-[#FFFDF8]/96 px-3 py-1.5 text-[11px] font-bold text-[#3D2E21] shadow-md transition-transform group-hover:scale-105">
+              <div className="kp-speech-bounce absolute -top-11 left-1/2 whitespace-nowrap rounded-2xl border border-[#BBD4CC] bg-white/96 px-3 py-1.5 text-[11px] font-bold text-[#22413A] shadow-md transition-transform group-hover:scale-105">
                 <span>{ui.kaylaBubble}</span>
                 <span
                   aria-hidden="true"
-                  className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b border-r border-[#D4C3A3] bg-[#FFFDF8]"
+                  className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b border-r border-[#BBD4CC] bg-white"
                 />
               </div>
-
-              {/* Animated cute 2D die-cut portrait standee */}
               <div className="kp-char-breathe relative">
-                <div className="h-[136px] w-[136px] overflow-hidden rounded-[30px] border-4 border-[#FFFDF8] bg-[#FBF6EC] shadow-[0_12px_26px_rgba(70,46,24,0.28)] transition-transform duration-200 group-hover:-translate-y-1.5 group-hover:scale-[1.06] group-hover:ring-4 group-hover:ring-[#FFE29A]/70 sm:h-[178px] sm:w-[178px]">
+                <div className="h-[172px] w-[172px] overflow-hidden rounded-[30px] border-4 border-white bg-[#F3F8F6] shadow-[0_12px_26px_rgba(24,52,46,0.28)] transition-transform duration-200 group-hover:-translate-y-1.5 group-hover:scale-[1.05] group-hover:ring-4 group-hover:ring-[#8ECBB6]/70">
                   <KaylaCharacter2D
                     className="h-full w-full object-cover object-top"
                     alt="Kayla Phonics"
@@ -512,66 +809,59 @@ export const HouseOfCoffeeModal: React.FC<HouseOfCoffeeModalProps> = ({
                 </div>
                 <span
                   aria-hidden="true"
-                  className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#FFFDF8] bg-[#F6EFE2] shadow-md"
+                  className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#EEF6F4] shadow-md"
                 >
                   <CafeDrinkCupSvg drinkType="latte" size={24} />
                 </span>
               </div>
-
-              {/* Wooden game nameplate */}
-              <div className="mt-2.5 flex flex-col items-center rounded-xl border border-[#C9AD88] bg-[#FFFDF7]/95 px-3.5 py-1 shadow-md">
-                <span className="font-display text-xs font-bold leading-tight text-[#332418] sm:text-sm">
+              <div className="mt-2.5 flex flex-col items-center rounded-xl border border-[#BBD4CC] bg-white/95 px-3.5 py-1 shadow-md">
+                <span className="font-display text-sm font-bold leading-tight text-[#1E3B35]">
                   Kayla Phonics
                 </span>
-                <span className="text-[10px] font-semibold text-[#5B8759]">
+                <span className="text-[10px] font-semibold text-[#3C7C66]">
                   {ui.hostTag} · {getCafeDrinkLabel('latte', lang)}
                 </span>
               </div>
             </button>
 
-            {/* CLICKABLE ANIMATED CHARACTER 2: ARRI / FEATURED PARTNER TUTOR (Right tea table) */}
             {featuredPartner && (
               <button
                 type="button"
                 onClick={() => {
+                  setFlipDir('next');
                   setArriTab('basic');
                   setSpotlight({ kind: 'partner', partner: featuredPartner });
                 }}
                 data-testid={`cafe-char-${featuredPartner.id}`}
-                className="group absolute bottom-[10%] right-[10%] sm:right-[14%] z-10 flex flex-col items-center cursor-pointer focus-visible:outline-none"
+                className="group absolute bottom-[10%] right-[12%] z-10 hidden sm:flex flex-col items-center cursor-pointer focus-visible:outline-none md:right-[15%]"
                 aria-label={featuredPartner.tutorName}
               >
-                {/* Floating comic speech bubble (clickable as part of the character button) */}
                 <div
-                  className="kp-speech-bounce absolute -top-11 left-1/2 whitespace-nowrap rounded-2xl border border-[#C6D8BA] bg-[#FFFDF8]/96 px-3 py-1.5 text-[11px] font-bold text-[#2F462D] shadow-md transition-transform group-hover:scale-105"
+                  className="kp-speech-bounce absolute -top-11 left-1/2 whitespace-nowrap rounded-2xl border border-[#B5D7C8] bg-white/96 px-3 py-1.5 text-[11px] font-bold text-[#21463A] shadow-md transition-transform group-hover:scale-105"
                   style={{ animationDelay: '-1.3s' }}
                 >
                   <span>{ui.partnerBubble(featuredPartner.tutorName)}</span>
                   <span
                     aria-hidden="true"
-                    className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b border-r border-[#C6D8BA] bg-[#FFFDF8]"
+                    className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b border-r border-[#B5D7C8] bg-white"
                   />
                 </div>
-
-                {/* Animated cute 2D die-cut portrait standee */}
                 <div className="kp-char-breathe-alt relative">
-                  <div className="h-[136px] w-[136px] overflow-hidden rounded-[30px] border-4 border-[#FFFDF8] bg-[#FBF6EC] shadow-[0_12px_26px_rgba(70,46,24,0.28)] transition-transform duration-200 group-hover:-translate-y-1.5 group-hover:scale-[1.06] group-hover:ring-4 group-hover:ring-[#BDD6A6]/85 sm:h-[178px] sm:w-[178px]">
+                  <div className="h-[172px] w-[172px] overflow-hidden rounded-[30px] border-4 border-white bg-[#F2F8F5] shadow-[0_12px_26px_rgba(24,52,46,0.28)] transition-transform duration-200 group-hover:-translate-y-1.5 group-hover:scale-[1.05] group-hover:ring-4 group-hover:ring-[#9CD2B8]/80">
                     {renderPartnerPortrait(featuredPartner, 'h-full w-full object-cover object-top')}
                   </div>
                   <span
                     aria-hidden="true"
-                    className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#FFFDF8] bg-[#F2F0DF] shadow-md"
+                    className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#EEF6F2] shadow-md"
                   >
                     <CafeDrinkCupSvg drinkType={featuredPartner.drinkType || 'genmaicha'} size={24} />
                   </span>
                 </div>
-
-                {/* Wooden game nameplate */}
-                <div className="mt-2.5 flex flex-col items-center rounded-xl border border-[#C6D4B8] bg-[#FFFDF7]/95 px-3.5 py-1 shadow-md">
-                  <span className="font-display text-xs font-bold leading-tight text-[#2E3C2B] sm:text-sm">
+                <div className="mt-2.5 flex flex-col items-center rounded-xl border border-[#B5D7C8] bg-white/95 px-3.5 py-1 shadow-md">
+                  <span className="font-display text-sm font-bold leading-tight text-[#1E3D34]">
                     {featuredPartner.tutorName}
                   </span>
-                  <span className="text-[10px] font-semibold text-[#567D4F] whitespace-nowrap">
+                  <span className="text-[10px] font-semibold text-[#3C7C66] whitespace-nowrap">
                     {ui.partnerTag} · {getCafeDrinkLabel(featuredPartner.drinkType || 'genmaicha', lang)}
                   </span>
                 </div>
@@ -580,7 +870,7 @@ export const HouseOfCoffeeModal: React.FC<HouseOfCoffeeModalProps> = ({
 
             {/* Bottom stage guidance bar */}
             <div className="pointer-events-none absolute inset-x-0 bottom-2.5 flex justify-center px-3">
-              <p className="rounded-full bg-[#3A2919]/75 px-4 py-1 text-[11px] font-medium text-[#FFF9EC] backdrop-blur-[2px]">
+              <p className="rounded-full bg-[#1F3633]/75 px-4 py-1 text-[10.5px] font-medium text-white/95 backdrop-blur-[2px] text-center">
                 {ui.stageHint}
               </p>
             </div>
@@ -590,7 +880,7 @@ export const HouseOfCoffeeModal: React.FC<HouseOfCoffeeModalProps> = ({
         {/* Extra linked tutors beyond the two featured café seats */}
         {extraPartners.length > 0 && (
           <section className="space-y-2.5">
-            <h4 className="font-display text-sm font-bold text-[#3D2E21]">
+            <h4 className="font-display text-sm font-bold text-[#223F38]">
               {ui.extraTablesHeading} ({extraPartners.length})
             </h4>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -601,7 +891,7 @@ export const HouseOfCoffeeModal: React.FC<HouseOfCoffeeModalProps> = ({
                     key={partner.id}
                     type="button"
                     onClick={() => setSpotlight({ kind: 'partner', partner })}
-                    className="kp-pressable flex items-center gap-3 rounded-2xl border border-[#DFCEB5] bg-[#FFFDF8] p-3 text-left shadow-xs hover:border-[#5B8759] cursor-pointer"
+                    className="kp-pressable flex items-center gap-3 rounded-2xl border border-[#C6DCD4] bg-white p-3 text-left shadow-xs hover:border-[#3A846C] cursor-pointer"
                   >
                     <div
                       className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border"
@@ -613,13 +903,13 @@ export const HouseOfCoffeeModal: React.FC<HouseOfCoffeeModalProps> = ({
                       <CafeDrinkCupSvg drinkType={drink.id} size={32} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate font-display text-sm font-bold text-[#33271D]">
+                      <div className="truncate font-display text-sm font-bold text-[#1E3B35]">
                         {partner.tutorName}
                       </div>
-                      <div className="truncate text-[11px] font-semibold text-[#5B8759]">
+                      <div className="truncate text-[11px] font-semibold text-[#3A846C]">
                         {partner.specialty}
                       </div>
-                      <div className="truncate text-[10.5px] text-[#7A634C]">{partner.area}</div>
+                      <div className="truncate text-[10.5px] text-[#5B756D]">{partner.area}</div>
                     </div>
                   </button>
                 );
@@ -629,12 +919,12 @@ export const HouseOfCoffeeModal: React.FC<HouseOfCoffeeModalProps> = ({
         )}
       </div>
 
-      {/* GAME-STYLE CHARACTER SPOTLIGHT / VISUAL-NOVEL ENCOUNTER POP-UP (Portaled cleanly to document.body) */}
+      {/* COLORFUL OPEN-SKETCHBOOK / DOODLE FLIPBOOK TEACHER PROFILE (Portaled to document.body) */}
       {spotlight &&
         typeof document !== 'undefined' &&
         createPortal(
           <div
-            className="kp-motion-backdrop fixed inset-0 z-[60] flex items-center justify-center bg-[#281F16]/65 p-3 backdrop-blur-[3px] sm:p-5"
+            className="kp-motion-backdrop fixed inset-0 z-[60] flex items-center justify-center bg-[#182B28]/60 p-2.5 backdrop-blur-[3px] sm:p-5"
             role="dialog"
             aria-modal="true"
             data-testid={
@@ -646,690 +936,1090 @@ export const HouseOfCoffeeModal: React.FC<HouseOfCoffeeModalProps> = ({
               if (e.target === e.currentTarget) setSpotlight(null);
             }}
           >
-          <div className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-y-auto rounded-[28px] border-2 border-[#DEC6A2] bg-[#FAF4E8] shadow-[0_24px_70px_rgba(32,21,11,0.45)] md:flex-row md:overflow-hidden">
-            {/* Close button */}
-            <div className="absolute right-3 top-3 z-20 flex items-center gap-1.5">
+            {/* Outer Colorful Hardcover Sketchbook Frame */}
+            <div className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-y-auto rounded-[28px] border-[3px] border-[#8FB8AB] bg-white p-1.5 shadow-[0_26px_72px_rgba(18,44,40,0.42)] md:flex-row md:overflow-hidden md:p-2">
+              {/* Top Close Button */}
+              <div className="absolute right-3.5 top-3.5 z-30 flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setSpotlight(null)}
+                  aria-label={common.close}
+                  className="kp-pressable flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#BBD4CC] bg-white text-[#22423B] shadow-md hover:bg-[#EEF6F4] cursor-pointer"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              {/* LEFT SKETCHBOOK PAGE: Polaroid doodle portrait + pastel washi tape + hand-drawn SVG accents */}
+              <div className="kp-sketch-paper relative flex shrink-0 flex-row items-center gap-4 overflow-hidden rounded-t-[20px] border-b-2 border-dashed border-[#BFD6CE] px-4 pb-5 pt-14 sm:px-6 md:w-[34%] md:flex-col md:justify-center md:gap-0 md:rounded-l-[20px] md:rounded-tr-none md:border-b-0 md:border-r-2 md:pb-8 md:pt-12">
+                {/* Back button */}
+                <button
+                  type="button"
+                  onClick={() => setSpotlight(null)}
+                  data-testid="cafe-spotlight-back"
+                  className="kp-pressable absolute left-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-full border border-[#BBD4CC] bg-white/95 px-3 py-1.5 text-[11px] font-bold text-[#22423B] shadow-xs hover:bg-[#EEF6F4] cursor-pointer md:left-4 md:top-4"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{ui.backToCafe}</span>
+                </button>
+
+                {/* Playful colorful SVG doodles floating behind the portrait */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 220 220"
+                  className="pointer-events-none absolute -right-6 -top-4 h-36 w-36 opacity-55"
+                >
+                  <circle cx="170" cy="48" r="30" fill="#D5F2E8" />
+                  <path d="M128 36 L133 48 L146 49 L136 57 L139 70 L128 63 L117 70 L120 57 L110 49 L123 48 Z" fill="#FFD1B8" />
+                  <path d="M148 92 Q165 78 184 95" fill="none" stroke="#5EA4C6" strokeWidth="3" strokeLinecap="round" />
+                </svg>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 180 120"
+                  className="pointer-events-none absolute -bottom-3 -left-3 hidden h-28 w-40 opacity-50 md:block"
+                >
+                  <circle cx="38" cy="86" r="28" fill="#E3E6FA" />
+                  <path d="M16 42 Q40 24 62 46 T108 42" fill="none" stroke="#E07D70" strokeWidth="3" strokeLinecap="round" strokeDasharray="4 6" />
+                  <circle cx="122" cy="78" r="8" fill="#9ED8BE" />
+                </svg>
+
+                {/* Polaroid Doodle Frame with Washi Tape */}
+                <div className="kp-portrait-hero-in relative z-10 shrink-0 md:mt-2">
+                  {/* Pastel washi tape strip */}
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute -top-3 left-1/2 z-20 h-5 w-16 -translate-x-1/2 -rotate-3 rounded-xs opacity-90 shadow-xs ${
+                      spotlight.kind === 'kayla' ? 'bg-[#A6DCE8]' : 'bg-[#B2E3C9]'
+                    }`}
+                  />
+                  <div className="kp-char-breathe relative -rotate-1 rounded-[22px] border-2 border-[#D2E2DC] bg-white p-2 pb-3 shadow-[0_14px_28px_rgba(32,68,62,0.16)] md:p-2.5 md:pb-4">
+                    <div className="h-24 w-24 overflow-hidden rounded-[16px] bg-[#F2F8F6] md:h-44 md:w-44 lg:h-52 lg:w-52">
+                      {spotlight.kind === 'kayla' ? (
+                        <KaylaCharacter2D
+                          className="h-full w-full object-cover object-top"
+                          alt="Kayla Phonics"
+                        />
+                      ) : (
+                        renderPartnerPortrait(
+                          spotlight.partner,
+                          'h-full w-full object-cover object-top'
+                        )
+                      )}
+                    </div>
+                    <span
+                      aria-hidden="true"
+                      className="absolute -bottom-2 -right-2 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#F0F7F5] shadow-md md:h-11 md:w-11"
+                    >
+                      <CafeDrinkCupSvg
+                        drinkType={
+                          spotlight.kind === 'kayla'
+                            ? 'latte'
+                            : spotlight.partner.drinkType || 'genmaicha'
+                        }
+                        size={24}
+                      />
+                    </span>
+                  </div>
+                </div>
+
+                <div className="relative z-10 min-w-0 text-left md:mt-5 md:text-center">
+                  <span
+                    className={`inline-block rounded-full px-3 py-0.5 text-[11px] font-bold shadow-xs ${
+                      spotlight.kind === 'kayla'
+                        ? 'bg-[#E5F4FA] text-[#286B8C]'
+                        : 'bg-[#E3F5EB] text-[#2A6F4F]'
+                    }`}
+                  >
+                    {spotlight.kind === 'kayla' ? ui.hostTag : ui.partnerTag}
+                  </span>
+                  <h3 className="font-display mt-1 text-xl font-bold text-[#1E3B35] md:mt-2 md:text-2xl">
+                    {spotlight.kind === 'kayla' ? 'Kayla Phonics' : spotlight.partner.tutorName}
+                  </h3>
+                  <p className="mt-0.5 text-xs font-semibold text-[#507067]">
+                    {spotlight.kind === 'kayla'
+                      ? getCafeDrinkLabel('latte', lang)
+                      : getCafeDrinkLabel(spotlight.partner.drinkType || 'genmaicha', lang)}
+                  </p>
+                  {/* Color swatch dots doodle */}
+                  <div className="mt-3 hidden items-center justify-center gap-1.5 md:flex" aria-hidden="true">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#4A9E82]" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#5EA4C6]" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#E07D70]" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#8B8DC7]" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Center stitched notebook spiral rings (Desktop only) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none hidden md:flex md:flex-col md:justify-evenly md:py-6 md:-mx-3 md:z-20"
+              >
+                {[0, 1, 2, 3, 4, 5, 6].map((ring) => (
+                  <span
+                    key={ring}
+                    className="h-2.5 w-6 rounded-full border-2 border-[#7FA89B] bg-[#F5FAF8] shadow-xs"
+                  />
+                ))}
+              </div>
+
+              {/* RIGHT SKETCHBOOK PAGE: Colorful tabbed doodle pages with 3D page-flip motion */}
+              <div className="relative flex-1 rounded-b-[20px] bg-white p-4 sm:p-5 md:max-h-[89vh] md:overflow-y-auto md:rounded-r-[20px] md:rounded-bl-none md:p-6">
+                {spotlight.kind === 'kayla' ? (
+                  <div className="space-y-4">
+                    {/* Colorful Washi Tab Bookmarks */}
+                    <div
+                      role="tablist"
+                      aria-label="Kayla Phonics profile tabs"
+                      className="flex flex-wrap gap-2 border-b-2 border-dashed border-[#D6E4DF] pb-3 pr-8"
+                    >
+                      {(
+                        [
+                          { id: 'basic', bg: 'bg-[#E5F4FA]', activeBg: 'bg-[#3A84A8]', text: 'text-[#215975]' },
+                          { id: 'journey', bg: 'bg-[#E6F5EC]', activeBg: 'bg-[#3C8A64]', text: 'text-[#235B40]' },
+                          { id: 'education', bg: 'bg-[#FCEEEB]', activeBg: 'bg-[#CC6B5C]', text: 'text-[#84382C]' },
+                        ] as const
+                      ).map((meta) => {
+                        const active = tab === meta.id;
+                        return (
+                          <button
+                            key={meta.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            data-testid={`about-tab-${meta.id}`}
+                            onClick={() => switchKaylaTab(meta.id)}
+                            className={`kp-pressable rounded-xl px-3 py-1.5 text-xs font-bold transition-all cursor-pointer whitespace-nowrap sm:text-[12.5px] ${
+                              active
+                                ? `${meta.activeBg} text-white shadow-sm -translate-y-0.5`
+                                : `${meta.bg} ${meta.text} hover:opacity-90`
+                            }`}
+                          >
+                            {ui.tabs[meta.id]}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Flipbook Animated Page Content (swipe left/right or press Arrow keys) */}
+                    <div
+                      key={`kayla-page-${tab}`}
+                      onTouchStart={handleBookTouchStart}
+                      onTouchEnd={(e) => handleBookTouchEnd(e, 'kayla')}
+                      className={`${flipDir === 'next' ? 'kp-book-flip-next' : 'kp-book-flip-prev'} touch-pan-y`}
+                    >
+                      {tab === 'basic' && (
+                        <div className="space-y-4" data-testid="about-panel-basic">
+                          {/* Speech doodle note */}
+                          <div className="relative rounded-2xl border-2 border-[#C7E3EF] bg-[#F2F9FC] p-4">
+                            <span
+                              aria-hidden="true"
+                              className="absolute -top-2.5 right-4 rounded-full bg-white px-2 text-[10px] font-bold text-[#3A84A8] border border-[#C7E3EF]"
+                            >
+                              PAGE 01
+                            </span>
+                            <div className="text-[11px] font-bold text-[#2F7597]">{ui.roleLine}</div>
+                            <p className="mt-1 text-sm italic leading-relaxed text-[#253C46]">
+                              {ui.kaylaGreeting}
+                            </p>
+                            <p className="mt-2 text-xs font-medium text-[#53707E]">{t.metaLine}</p>
+                          </div>
+
+                          <p className="text-sm leading-[1.75] text-[#2F423B]">{t.bio}</p>
+
+                          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                            {t.stats.map((s, i) => {
+                              const palettes = [
+                                'border-[#C5E4D6] bg-[#F2FAF6] text-[#26694A]',
+                                'border-[#C7E2F0] bg-[#F1F8FC] text-[#256284]',
+                                'border-[#F2CFC9] bg-[#FDF4F2] text-[#A44839]',
+                                'border-[#D4D6F0] bg-[#F5F5FC] text-[#4C4F8D]',
+                              ];
+                              return (
+                                <div
+                                  key={s.label}
+                                  className={`rounded-2xl border p-3 text-center ${palettes[i % palettes.length]}`}
+                                >
+                                  <div className="font-display text-lg font-bold tabular-nums">
+                                    {s.value}
+                                  </div>
+                                  <div className="mt-0.5 text-[10.5px] font-semibold opacity-85">
+                                    {s.label}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          {/* MBTI · ENTP Colorful Doodle Chart */}
+                          <section
+                            data-testid="kayla-mbti-entp-chart"
+                            aria-label="MBTI ENTP Personality Chart"
+                            className="rounded-2xl border-2 border-[#D4E6DF] bg-[#F7FCFA] p-4"
+                          >
+                            <div className="flex flex-wrap items-start justify-between gap-2">
+                              <div className="flex items-center gap-3">
+                                <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-xl bg-[#3A84A8] font-display text-base font-bold tracking-wider text-white shadow-xs">
+                                  ENTP
+                                </div>
+                                <div>
+                                  <h4 className="font-display text-sm font-bold text-[#1E3B35]">
+                                    {ui.mbtiHeading}
+                                  </h4>
+                                  <p className="text-[11px] font-medium text-[#526E66]">{ui.mbtiSub}</p>
+                                </div>
+                              </div>
+                              <span className="rounded-full border border-[#BBD4CC] bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#3C6E60]">
+                                {ui.mbtiBadgeLabel}
+                              </span>
+                            </div>
+
+                            <div className="mt-3.5 space-y-3">
+                              {ui.mbtiTraits.map((trait) => (
+                                <div key={trait.code} className="space-y-1">
+                                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                                    <span className="font-bold text-[#1E3B35]">
+                                      {trait.primary}{' '}
+                                      <span
+                                        className="font-display tabular-nums"
+                                        style={{ color: trait.accent }}
+                                      >
+                                        {trait.pct}%
+                                      </span>
+                                    </span>
+                                    <span className="font-medium text-[#6C827B]">
+                                      {trait.opposite} {100 - trait.pct}%
+                                    </span>
+                                  </div>
+                                  <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-[#E1ECE8]">
+                                    <div
+                                      className="h-full rounded-full transition-all duration-500"
+                                      style={{
+                                        width: `${trait.pct}%`,
+                                        backgroundColor: trait.accent,
+                                      }}
+                                    />
+                                    <span
+                                      aria-hidden="true"
+                                      className="absolute bottom-0 top-0 left-1/2 w-[1.5px] -translate-x-1/2 bg-white/90"
+                                    />
+                                  </div>
+                                  <p className="text-[10.5px] leading-snug text-[#49635B]">
+                                    {trait.howItHelps}
+                                  </p>
+                                </div>
+                              ))}
+                            </div>
+
+                            <p className="mt-3 border-t border-dashed border-[#C7DBD4] pt-2.5 text-[11px] leading-relaxed text-[#38524A]">
+                              {ui.mbtiNote}
+                            </p>
+                          </section>
+
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div className="flex items-start gap-2.5 rounded-xl border border-[#DCEAE4] bg-white p-3">
+                              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#3C8A64]" aria-hidden="true" />
+                              <div>
+                                <div className="text-xs font-bold text-[#1E3B35]">{t.overviewCards.whatIsTitle}</div>
+                                <p className="mt-0.5 text-xs leading-relaxed text-[#4C635C]">
+                                  {t.overviewCards.whatIsDesc}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex items-start gap-2.5 rounded-xl border border-[#F0DDD9] bg-white p-3">
+                              <Users className="mt-0.5 h-4 w-4 shrink-0 text-[#CC6B5C]" aria-hidden="true" />
+                              <div>
+                                <div className="text-xs font-bold text-[#1E3B35]">{t.overviewCards.audienceTitle}</div>
+                                <p className="mt-0.5 text-xs leading-relaxed text-[#4C635C]">
+                                  {t.overviewCards.audienceDesc}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex items-start gap-2.5 rounded-xl border border-[#D4E6F0] bg-white p-3">
+                              <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-[#3A84A8]" aria-hidden="true" />
+                              <div>
+                                <div className="text-xs font-bold text-[#1E3B35]">
+                                  {t.overviewCards.phonicsMontessoriTitle}
+                                </div>
+                                <p className="mt-0.5 text-xs leading-relaxed text-[#4C635C]">
+                                  {t.overviewCards.phonicsMontessoriDesc}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex items-start gap-2.5 rounded-xl border border-[#DDDFF2] bg-white p-3">
+                              <HeartHandshake className="mt-0.5 h-4 w-4 shrink-0 text-[#666AB0]" aria-hidden="true" />
+                              <div>
+                                <div className="text-xs font-bold text-[#1E3B35]">
+                                  {t.overviewCards.oneOnOneTitle}
+                                </div>
+                                <p className="mt-0.5 text-xs leading-relaxed text-[#4C635C]">
+                                  {t.overviewCards.oneOnOneDesc}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {tab === 'journey' && (
+                        <div className="space-y-3.5" data-testid="about-panel-journey">
+                          <div className="flex items-center justify-between text-[10.5px] font-bold text-[#3C8A64]">
+                            <span>{ui.tabs.journey}</span>
+                            <span className="rounded-full bg-[#E6F5EC] px-2.5 py-0.5">PAGE 02</span>
+                          </div>
+                          <div className="relative space-y-4 border-l-2 border-dashed border-[#8CC7AA] pl-5">
+                            {t.journey.map((item) => (
+                              <div key={item.id} className="relative flex flex-col gap-3 rounded-2xl border border-[#DCEBE3] bg-[#F8FCFA] p-3.5">
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute -left-[27px] top-5 h-3 w-3 rounded-full border-2 border-white bg-[#3C8A64]"
+                                />
+                                <div className="flex items-start gap-3">
+                                  <OrgEmblemBadge
+                                    emblem={resolveKaylaJourneyEmblem(item.id)}
+                                    size="md"
+                                    className="mt-0.5"
+                                  />
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-bold text-[#2F7A56] tabular-nums">
+                                      <span>{item.period}</span>
+                                      <span aria-hidden="true" className="text-[#9AB5A8]">·</span>
+                                      <span className="text-[#557065]">{item.place}</span>
+                                    </div>
+                                    <h4 className="font-display mt-0.5 text-sm font-bold text-[#1E3B35] sm:text-base">
+                                      {item.role}
+                                    </h4>
+                                  </div>
+                                </div>
+
+                                {(item.orgIntro || item.orgPrestige || item.roleDetail) ? (
+                                  <div className="space-y-1.5 border-t border-dashed border-[#CFE3D9] pt-2.5 text-xs leading-relaxed text-[#385249]">
+                                    {item.orgIntro && (
+                                      <p>
+                                        <span className="font-bold text-[#246648]">{ui.orgIntroLabel}:</span>{' '}
+                                        {item.orgIntro}
+                                      </p>
+                                    )}
+                                    {item.orgPrestige && (
+                                      <p>
+                                        <span className="font-bold text-[#256284]">{ui.orgPrestigeLabel}:</span>{' '}
+                                        {item.orgPrestige}
+                                      </p>
+                                    )}
+                                    {item.roleDetail && (
+                                      <p className="rounded-xl border border-[#CFE6DA] bg-white px-3 py-2 text-[#1E3B35]">
+                                        <span className="font-bold text-[#9A4234]">{ui.roleDetailLabel}:</span>{' '}
+                                        {item.roleDetail}
+                                      </p>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <p className="text-xs leading-relaxed text-[#465E56]">{item.summary}</p>
+                                )}
+
+                                {item.proofImage && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setProofLightbox({
+                                        src: item.proofImage!,
+                                        caption: item.proofCaption || item.place,
+                                      })
+                                    }
+                                    data-testid={`proof-photo-${item.id}`}
+                                    className="group relative overflow-hidden rounded-xl border border-[#BBD8C9] bg-white text-left shadow-xs transition-transform hover:scale-[1.01] cursor-pointer"
+                                  >
+                                    <img
+                                      src={item.proofImage}
+                                      alt={item.proofCaption || item.place}
+                                      loading="lazy"
+                                      className="h-36 w-full object-cover object-center sm:h-44"
+                                    />
+                                    <div className="flex items-center justify-between gap-2 bg-[#EFF7F3] px-3 py-1.5 text-[11px] font-semibold text-[#235B40]">
+                                      <span className="truncate">{item.proofCaption || ui.viewProofLabel}</span>
+                                      <ZoomIn className="h-3.5 w-3.5 shrink-0 opacity-80 group-hover:scale-110 transition-transform" aria-hidden="true" />
+                                    </div>
+                                  </button>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {tab === 'education' && (
+                        <div className="space-y-3" data-testid="about-panel-education">
+                          <div className="flex items-center justify-between text-[10.5px] font-bold text-[#CC6B5C]">
+                            <span>{ui.tabs.education}</span>
+                            <span className="rounded-full bg-[#FCEEEB] px-2.5 py-0.5">PAGE 03</span>
+                          </div>
+                          {t.credentials.map((cred) => (
+                            <div
+                              key={cred.title}
+                              className="flex flex-col gap-2.5 rounded-2xl border border-[#EFE0DC] bg-[#FFFAF9] p-3.5"
+                            >
+                              <div className="flex items-start gap-3">
+                                <OrgEmblemBadge
+                                  emblem={resolveKaylaCredentialEmblem(cred.title)}
+                                  size="md"
+                                  className="mt-0.5"
+                                />
+                                <div className="min-w-0 flex-1">
+                                  <div className="text-[11px] font-bold text-[#B8594B] tabular-nums">
+                                    {cred.period}
+                                  </div>
+                                  <h4 className="font-display text-sm font-bold text-[#2B3734] sm:text-base">
+                                    {cred.title}
+                                  </h4>
+                                </div>
+                              </div>
+                              {(cred.orgIntro || cred.orgPrestige || cred.roleDetail) ? (
+                                <div className="space-y-1.5 border-t border-dashed border-[#ECD6D1] pt-2.5 text-xs leading-relaxed text-[#46524F]">
+                                  {cred.orgIntro && (
+                                    <p>
+                                      <span className="font-bold text-[#256284]">{ui.orgIntroLabel}:</span>{' '}
+                                      {cred.orgIntro}
+                                    </p>
+                                  )}
+                                  {cred.orgPrestige && (
+                                    <p>
+                                      <span className="font-bold text-[#246648]">{ui.orgPrestigeLabel}:</span>{' '}
+                                      {cred.orgPrestige}
+                                    </p>
+                                  )}
+                                  {cred.roleDetail && (
+                                    <p className="rounded-xl border border-[#EEDAD5] bg-white px-3 py-2 text-[#243430]">
+                                      <span className="font-bold text-[#A44839]">{ui.roleDetailLabel}:</span>{' '}
+                                      {cred.roleDetail}
+                                    </p>
+                                  )}
+                                </div>
+                              ) : (
+                                <p className="text-xs leading-relaxed text-[#52605C]">
+                                  {cred.description}
+                                </p>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Flipbook Prev / Next Page Buttons */}
+                    <div className="flex items-center justify-between gap-2 border-t border-dashed border-[#D6E4DF] pt-3">
+                      <button
+                        type="button"
+                        data-testid="kayla-flipbook-prev"
+                        onClick={() => {
+                          const i = TAB_ORDER.indexOf(tab);
+                          switchKaylaTab(TAB_ORDER[(i - 1 + TAB_ORDER.length) % TAB_ORDER.length]);
+                        }}
+                        className="kp-pressable inline-flex items-center gap-1 rounded-full border border-[#BBD4CC] bg-[#F4F9F7] px-3 py-1.5 text-[11px] font-bold text-[#2A594D] hover:bg-[#E7F2EE] cursor-pointer whitespace-nowrap"
+                      >
+                        <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span className="sm:hidden">{ui.prevPageShort}</span>
+                        <span className="hidden sm:inline">{ui.tabs[TAB_ORDER[(TAB_ORDER.indexOf(tab) - 1 + TAB_ORDER.length) % TAB_ORDER.length]]}</span>
+                      </button>
+                      <span
+                        data-testid="kayla-flipbook-counter"
+                        className="rounded-full bg-[#EFF7F4] px-2.5 py-0.5 text-[10.5px] font-bold text-[#3B6B5C] tabular-nums shrink-0"
+                      >
+                        {TAB_ORDER.indexOf(tab) + 1} / {TAB_ORDER.length}
+                      </span>
+                      <button
+                        type="button"
+                        data-testid="kayla-flipbook-next"
+                        onClick={() => {
+                          const i = TAB_ORDER.indexOf(tab);
+                          switchKaylaTab(TAB_ORDER[(i + 1) % TAB_ORDER.length]);
+                        }}
+                        className="kp-pressable inline-flex items-center gap-1 rounded-full border border-[#BBD4CC] bg-[#F4F9F7] px-3 py-1.5 text-[11px] font-bold text-[#2A594D] hover:bg-[#E7F2EE] cursor-pointer whitespace-nowrap"
+                      >
+                        <span className="sm:hidden">{ui.nextPageShort}</span>
+                        <span className="hidden sm:inline">{ui.tabs[TAB_ORDER[(TAB_ORDER.indexOf(tab) + 1) % TAB_ORDER.length]]}</span>
+                        <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    <div className="flex flex-col gap-3 border-t border-[#E3ECE9] pt-3.5 sm:flex-row sm:items-center sm:justify-between">
+                      <ContactChannelsBar lang={lang} variant="compact" popoverPosition="top" />
+                      <div className="flex flex-wrap items-center gap-2">
+                        {onExploreCurriculum && (
+                          <button
+                            type="button"
+                            onClick={onExploreCurriculum}
+                            className="kp-pressable inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#8BBCA7] bg-white px-3.5 py-1.5 text-xs font-bold text-[#265A48] hover:bg-[#EFF7F4] cursor-pointer whitespace-nowrap"
+                          >
+                            <span>{t.ctaExploreCurriculum}</span>
+                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+                        {onBookTrial && (
+                          <button
+                            type="button"
+                            onClick={onBookTrial}
+                            className="kp-pressable inline-flex min-h-[38px] items-center rounded-xl bg-[#CC6B5C] px-4 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-[#B45849] cursor-pointer whitespace-nowrap"
+                          >
+                            {t.ctaBookTrial}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ) : isArriTutor(spotlight.partner) ? (
+                  <div className="space-y-4" data-testid="arri-spotlight-profile">
+                    {/* Colorful Washi Tab Bookmarks for Arri 4 skills for kids */}
+                    <div
+                      role="tablist"
+                      aria-label="Arri 4 skills for kids profile tabs"
+                      className="flex flex-wrap gap-2 border-b-2 border-dashed border-[#D2E4DB] pb-3 pr-8"
+                    >
+                      {(
+                        [
+                          { id: 'basic', bg: 'bg-[#E3F5EB]', activeBg: 'bg-[#3C8A64]', text: 'text-[#235B40]' },
+                          { id: 'journey', bg: 'bg-[#E5F4FA]', activeBg: 'bg-[#3A84A8]', text: 'text-[#215975]' },
+                          { id: 'education', bg: 'bg-[#F0EFFB]', activeBg: 'bg-[#666AB0]', text: 'text-[#3F4280]' },
+                        ] as const
+                      ).map((meta) => {
+                        const active = arriTab === meta.id;
+                        return (
+                          <button
+                            key={meta.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            data-testid={`arri-tab-${meta.id}`}
+                            onClick={() => switchArriTab(meta.id)}
+                            className={`kp-pressable rounded-xl px-3 py-1.5 text-xs font-bold transition-all cursor-pointer whitespace-nowrap sm:text-[12.5px] ${
+                              active
+                                ? `${meta.activeBg} text-white shadow-sm -translate-y-0.5`
+                                : `${meta.bg} ${meta.text} hover:opacity-90`
+                            }`}
+                          >
+                            {ui.tabs[meta.id]}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div
+                      key={`arri-page-${arriTab}`}
+                      onTouchStart={handleBookTouchStart}
+                      onTouchEnd={(e) => handleBookTouchEnd(e, 'arri')}
+                      className={`${flipDir === 'next' ? 'kp-book-flip-next' : 'kp-book-flip-prev'} touch-pan-y`}
+                    >
+                      {arriTab === 'basic' && (
+                        <div className="space-y-4" data-testid="arri-panel-basic">
+                          <div className="relative rounded-2xl border-2 border-[#BFE3CF] bg-[#F1FAF5] p-4">
+                            <span
+                              aria-hidden="true"
+                              className="absolute -top-2.5 right-4 rounded-full bg-white px-2 text-[10px] font-bold text-[#3C8A64] border border-[#BFE3CF]"
+                            >
+                              PAGE 01
+                            </span>
+                            <div className="text-[11px] font-bold text-[#2E7553]">
+                              {arriContent.roleLine}
+                            </div>
+                            <p className="mt-1 text-sm italic leading-relaxed text-[#244235]">
+                              {arriContent.greeting}
+                            </p>
+                            <p className="mt-2 text-xs font-medium text-[#4D6E5F]">
+                              {arriContent.metaLine}
+                            </p>
+                          </div>
+
+                          <div>
+                            <div className="text-xs font-bold text-[#2E7553]">
+                              {arriContent.fullName}
+                            </div>
+                            <p className="mt-1 text-sm leading-[1.75] text-[#2E4239]">
+                              {arriContent.bio}
+                            </p>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                            {arriContent.stats.map((s, i) => {
+                              const palettes = [
+                                'border-[#BFE3CF] bg-[#F1FAF5] text-[#236B49]',
+                                'border-[#C7E2F0] bg-[#F1F8FC] text-[#256284]',
+                                'border-[#F2CFC9] bg-[#FDF4F2] text-[#A44839]',
+                                'border-[#D4D6F0] bg-[#F5F5FC] text-[#4C4F8D]',
+                              ];
+                              return (
+                                <div
+                                  key={s.label}
+                                  className={`rounded-2xl border p-3 text-center ${palettes[i % palettes.length]}`}
+                                >
+                                  <div className="font-display text-lg font-bold tabular-nums">
+                                    {s.value}
+                                  </div>
+                                  <div className="mt-0.5 text-[10.5px] font-semibold opacity-85">
+                                    {s.label}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          <section
+                            data-testid="arri-mbti-enfj-chart"
+                            aria-label="MBTI ENFJ Personality Chart"
+                            className="rounded-2xl border-2 border-[#C7E3D4] bg-[#F4FBF7] p-4"
+                          >
+                            <div className="flex flex-wrap items-start justify-between gap-2">
+                              <div className="flex items-center gap-3">
+                                <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-xl bg-[#3C8A64] font-display text-base font-bold tracking-wider text-white shadow-xs">
+                                  ENFJ
+                                </div>
+                                <div>
+                                  <h4 className="font-display text-sm font-bold text-[#1E3D31]">
+                                    {arriContent.mbtiHeading}
+                                  </h4>
+                                  <p className="text-[11px] font-medium text-[#4D6D5E]">
+                                    {arriContent.mbtiSub}
+                                  </p>
+                                </div>
+                              </div>
+                              <span className="rounded-full border border-[#B5D7C6] bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#3C6E58]">
+                                {arriContent.mbtiBadgeLabel}
+                              </span>
+                            </div>
+
+                            <div className="mt-3.5 space-y-3">
+                              {arriContent.mbtiTraits.map((trait) => (
+                                <div key={trait.code} className="space-y-1">
+                                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                                    <span className="font-bold text-[#1E3D31]">
+                                      {trait.primary}{' '}
+                                      <span
+                                        className="font-display tabular-nums"
+                                        style={{ color: trait.accent }}
+                                      >
+                                        {trait.pct}%
+                                      </span>
+                                    </span>
+                                    <span className="font-medium text-[#6C8478]">
+                                      {trait.opposite} {100 - trait.pct}%
+                                    </span>
+                                  </div>
+                                  <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-[#DCECE3]">
+                                    <div
+                                      className="h-full rounded-full transition-all duration-500"
+                                      style={{
+                                        width: `${trait.pct}%`,
+                                        backgroundColor: trait.accent,
+                                      }}
+                                    />
+                                    <span
+                                      aria-hidden="true"
+                                      className="absolute bottom-0 top-0 left-1/2 w-[1.5px] -translate-x-1/2 bg-white/90"
+                                    />
+                                  </div>
+                                  <p className="text-[10.5px] leading-snug text-[#466355]">
+                                    {trait.howItHelps}
+                                  </p>
+                                </div>
+                              ))}
+                            </div>
+
+                            <p className="mt-3 border-t border-dashed border-[#BFE0CE] pt-2.5 text-[11px] leading-relaxed text-[#355446]">
+                              {arriContent.mbtiNote}
+                            </p>
+                          </section>
+
+                          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#DCEAE4] bg-[#F8FCFA] px-3.5 py-2.5 text-xs text-[#2F4B3F]">
+                            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#3C8A64]" aria-hidden="true" />
+                            <span className="font-bold">{arriContent.interestsLabel}:</span>
+                            <span>{arriContent.interestsValue}</span>
+                          </div>
+                        </div>
+                      )}
+
+                      {arriTab === 'journey' && (
+                        <div className="space-y-3.5" data-testid="arri-panel-journey">
+                          <div className="flex items-center justify-between text-[10.5px] font-bold text-[#3A84A8]">
+                            <span>{ui.tabs.journey}</span>
+                            <span className="rounded-full bg-[#E5F4FA] px-2.5 py-0.5">PAGE 02</span>
+                          </div>
+                          <div className="relative space-y-4 border-l-2 border-dashed border-[#8EC0D8] pl-5">
+                            {arriContent.journey.map((item) => (
+                              <div key={item.id} className="relative flex flex-col gap-2.5 rounded-2xl border border-[#D4E6F0] bg-[#F5FAFD] p-3.5">
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute -left-[27px] top-5 h-3 w-3 rounded-full border-2 border-white bg-[#3A84A8]"
+                                />
+                                <div className="flex items-start gap-3">
+                                  <OrgEmblemBadge
+                                    emblem={resolveArriJourneyEmblem(item.id)}
+                                    size="md"
+                                    className="mt-0.5"
+                                  />
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-bold text-[#2E7496] tabular-nums">
+                                      <span>{item.period}</span>
+                                      <span aria-hidden="true" className="text-[#9AB4C2]">·</span>
+                                      <span className="text-[#506C7A]">{item.place}</span>
+                                    </div>
+                                    <h4 className="font-display mt-0.5 text-sm font-bold text-[#1E3B4A] sm:text-base">
+                                      {item.role}
+                                    </h4>
+                                  </div>
+                                </div>
+                                {(item.orgIntro || item.orgPrestige || item.roleDetail) ? (
+                                  <div className="space-y-1.5 border-t border-dashed border-[#C7DCE8] pt-2.5 text-xs leading-relaxed text-[#395360]">
+                                    {item.orgIntro && (
+                                      <p>
+                                        <span className="font-bold text-[#256284]">{ui.orgIntroLabel}:</span>{' '}
+                                        {item.orgIntro}
+                                      </p>
+                                    )}
+                                    {item.orgPrestige && (
+                                      <p>
+                                        <span className="font-bold text-[#246648]">{ui.orgPrestigeLabel}:</span>{' '}
+                                        {item.orgPrestige}
+                                      </p>
+                                    )}
+                                    {item.roleDetail && (
+                                      <p className="rounded-xl border border-[#CBE0EB] bg-white px-3 py-2 text-[#1E3B4A]">
+                                        <span className="font-bold text-[#9A4234]">{ui.roleDetailLabel}:</span>{' '}
+                                        {item.roleDetail}
+                                      </p>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <p className="text-xs leading-relaxed text-[#465F6B]">
+                                    {item.summary}
+                                  </p>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {arriTab === 'education' && (
+                        <div className="space-y-3" data-testid="arri-panel-education">
+                          <div className="flex items-center justify-between text-[10.5px] font-bold text-[#666AB0]">
+                            <span>{ui.tabs.education}</span>
+                            <span className="rounded-full bg-[#F0EFFB] px-2.5 py-0.5">PAGE 03</span>
+                          </div>
+                          {arriContent.credentials.map((cred) => (
+                            <div
+                              key={cred.title}
+                              className="flex flex-col gap-2.5 rounded-2xl border border-[#E0E1F2] bg-[#F9F9FE] p-3.5"
+                            >
+                              <div className="flex items-start gap-3">
+                                <OrgEmblemBadge
+                                  emblem={resolveArriCredentialEmblem(cred.title, cred.description)}
+                                  size="md"
+                                  className="mt-0.5"
+                                />
+                                <div className="min-w-0 flex-1">
+                                  <div className="text-[11px] font-bold text-[#5C60A6] tabular-nums">
+                                    {cred.period}
+                                  </div>
+                                  <h4 className="font-display text-sm font-bold text-[#2B2E4D] sm:text-base">
+                                    {cred.title}
+                                  </h4>
+                                </div>
+                              </div>
+                              {(cred.orgIntro || cred.orgPrestige || cred.roleDetail) ? (
+                                <div className="space-y-1.5 border-t border-dashed border-[#D6D8EE] pt-2.5 text-xs leading-relaxed text-[#434663]">
+                                  {cred.orgIntro && (
+                                    <p>
+                                      <span className="font-bold text-[#4C4F8D]">{ui.orgIntroLabel}:</span>{' '}
+                                      {cred.orgIntro}
+                                    </p>
+                                  )}
+                                  {cred.orgPrestige && (
+                                    <p>
+                                      <span className="font-bold text-[#246648]">{ui.orgPrestigeLabel}:</span>{' '}
+                                      {cred.orgPrestige}
+                                    </p>
+                                  )}
+                                  {cred.roleDetail && (
+                                    <p className="rounded-xl border border-[#D8DAF0] bg-white px-3 py-2 text-[#232540]">
+                                      <span className="font-bold text-[#9A4234]">{ui.roleDetailLabel}:</span>{' '}
+                                      {cred.roleDetail}
+                                    </p>
+                                  )}
+                                </div>
+                              ) : (
+                                <p className="text-xs leading-relaxed text-[#4E516E]">
+                                  {cred.description}
+                                </p>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Flipbook Prev / Next Page Buttons */}
+                    <div className="flex items-center justify-between gap-2 border-t border-dashed border-[#D2E4DB] pt-3">
+                      <button
+                        type="button"
+                        data-testid="arri-flipbook-prev"
+                        onClick={() => {
+                          const i = TAB_ORDER.indexOf(arriTab);
+                          switchArriTab(TAB_ORDER[(i - 1 + TAB_ORDER.length) % TAB_ORDER.length]);
+                        }}
+                        className="kp-pressable inline-flex items-center gap-1 rounded-full border border-[#B5D7C6] bg-[#F2FAF6] px-3 py-1.5 text-[11px] font-bold text-[#265D44] hover:bg-[#E5F4EC] cursor-pointer whitespace-nowrap"
+                      >
+                        <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span className="sm:hidden">{ui.prevPageShort}</span>
+                        <span className="hidden sm:inline">{ui.tabs[TAB_ORDER[(TAB_ORDER.indexOf(arriTab) - 1 + TAB_ORDER.length) % TAB_ORDER.length]]}</span>
+                      </button>
+                      <span
+                        data-testid="arri-flipbook-counter"
+                        className="rounded-full bg-[#EDF8F2] px-2.5 py-0.5 text-[10.5px] font-bold text-[#2F6A50] tabular-nums shrink-0"
+                      >
+                        {TAB_ORDER.indexOf(arriTab) + 1} / {TAB_ORDER.length}
+                      </span>
+                      <button
+                        type="button"
+                        data-testid="arri-flipbook-next"
+                        onClick={() => {
+                          const i = TAB_ORDER.indexOf(arriTab);
+                          switchArriTab(TAB_ORDER[(i + 1) % TAB_ORDER.length]);
+                        }}
+                        className="kp-pressable inline-flex items-center gap-1 rounded-full border border-[#B5D7C6] bg-[#F2FAF6] px-3 py-1.5 text-[11px] font-bold text-[#265D44] hover:bg-[#E5F4EC] cursor-pointer whitespace-nowrap"
+                      >
+                        <span className="sm:hidden">{ui.nextPageShort}</span>
+                        <span className="hidden sm:inline">{ui.tabs[TAB_ORDER[(TAB_ORDER.indexOf(arriTab) + 1) % TAB_ORDER.length]]}</span>
+                        <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    <div className="space-y-3 border-t border-[#E0ECE6] pt-3.5">
+                      {/* Arri's open tuition & monthly capacity strip */}
+                      <div
+                        data-testid="arri-tuition-capacity"
+                        className="grid grid-cols-1 gap-2.5 rounded-2xl border border-[#BFE3CF] bg-[#F1FAF5] p-3.5 sm:grid-cols-2"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#BFE3CF] bg-white text-[#2F7A56] shadow-xs">
+                            <Sparkles className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-[10.5px] font-semibold text-[#4C6E5E]">
+                              {arriContent.tuitionLabel}
+                            </div>
+                            <div className="font-display text-sm font-bold text-[#1E4A36] tabular-nums">
+                              {arriContent.tuitionValue}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#BFE3CF] bg-white text-[#2F7A56] shadow-xs">
+                            <Users className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-[10.5px] font-semibold text-[#4C6E5E]">
+                              {arriContent.capacityLabel}
+                            </div>
+                            <div className="font-display text-sm font-bold text-[#1E4A36]">
+                              {arriContent.capacityValue}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Korea time-zone online 4-skills class banner */}
+                      <div
+                        data-testid="arri-korea-online-class"
+                        className="flex flex-col gap-2 rounded-2xl border border-[#BDDCEB] bg-[#F1F8FC] p-3.5 sm:flex-row sm:items-center sm:justify-between"
+                      >
+                        <div className="flex items-start gap-2.5">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#BDDCEB] bg-white text-[#2A7296] shadow-xs">
+                            <Globe className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-[11px] font-bold text-[#1D5470]">
+                              {arriContent.koreaClassLabel}
+                            </div>
+                            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-[#3F6376]">
+                              <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
+                              <span>{arriContent.koreaClassSchedule}</span>
+                            </div>
+                          </div>
+                        </div>
+                        <span className="inline-flex shrink-0 self-start rounded-xl border border-[#96C7DF] bg-white px-3 py-1.5 font-display text-sm font-bold text-[#1C5573] shadow-xs tabular-nums sm:self-center">
+                          {arriContent.koreaClassTuition}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#486B5B]">
+                        <span className="inline-flex items-center gap-1.5">
+                          <MapPin className="h-3.5 w-3.5 text-[#3C8A64]" aria-hidden="true" />
+                          <span>{spotlight.partner.area}</span>
+                        </span>
+                        <span className="text-[11px] font-medium text-[#5B7569]">
+                          {arriContent.contactNote}
+                        </span>
+                      </div>
+
+                      {/* Contact buttons: Zalo link ONLY (NO raw phone digits!) + Copyable KakaoTalk ID + Email */}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <a
+                          href={spotlight.partner.zaloUrl || ARRI_CONTACT.zaloUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-testid="arri-zalo-link"
+                          className="kp-pressable inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#0068FF] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#0056D6]"
+                        >
+                          <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                          <span>{cafeUi.contactZalo}</span>
+                          <ExternalLink className="h-3 w-3 opacity-85" aria-hidden="true" />
+                        </a>
+
+                        <button
+                          type="button"
+                          onClick={() => void handleCopyKakao(spotlight.partner.kakaoUrl || ARRI_CONTACT.kakaoId)}
+                          data-testid="arri-kakao-btn"
+                          className="kp-pressable inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#DFC62F] bg-[#FEE500] px-3.5 py-2 text-xs font-bold text-[#3C1E1E] shadow-xs hover:bg-[#F5DC00] cursor-pointer"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>
+                            {cafeUi.contactKakao}: {spotlight.partner.kakaoUrl || ARRI_CONTACT.kakaoId}
+                          </span>
+                          {copiedKakao === (spotlight.partner.kakaoUrl || ARRI_CONTACT.kakaoId) ? (
+                            <Check className="h-3.5 w-3.5 text-[#065F46]" aria-hidden="true" />
+                          ) : (
+                            <Copy className="h-3 w-3 opacity-75" aria-hidden="true" />
+                          )}
+                        </button>
+
+                        <a
+                          href={`mailto:${ARRI_CONTACT.email}`}
+                          className="kp-pressable inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#BBD4CC] bg-white px-3.5 py-2 text-xs font-bold text-[#254D40] shadow-xs hover:bg-[#F2FAF6]"
+                        >
+                          <Mail className="h-3.5 w-3.5 text-[#CC6B5C]" aria-hidden="true" />
+                          <span>{arriContent.contactEmailLabel}</span>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-5">
+                    <div className="rounded-2xl border border-[#D4E6F0] bg-[#F3F9FC] p-4">
+                      <div className="text-xs font-bold text-[#3A84A8]">
+                        {spotlight.partner.specialty}
+                      </div>
+                      <p className="mt-1 text-sm italic leading-relaxed text-[#253C46]">
+                        {ui.partnerGreeting(
+                          spotlight.partner.tutorName,
+                          spotlight.partner.specialty
+                        )}
+                      </p>
+                    </div>
+
+                    <div className="space-y-3">
+                      <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#506E67]">
+                        <MapPin className="h-4 w-4 text-[#CC6B5C]" aria-hidden="true" />
+                        <span>{spotlight.partner.area}</span>
+                      </div>
+                      <p className="text-sm leading-[1.78] text-[#2F423B]">
+                        {spotlight.partner.bio}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2.5 border-t border-[#DFECE7] pt-4">
+                      {spotlight.partner.zaloUrl && (
+                        <a
+                          href={spotlight.partner.zaloUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="kp-pressable inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#0068FF] px-4 py-2 text-xs font-bold text-white shadow-xs"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{cafeUi.contactZalo}</span>
+                        </a>
+                      )}
+                      {spotlight.partner.kakaoUrl &&
+                        (resolveKakaoHref(spotlight.partner.kakaoUrl) ? (
+                          <a
+                            href={resolveKakaoHref(spotlight.partner.kakaoUrl)!}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="kp-pressable inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#FEE500] px-4 py-2 text-xs font-bold text-[#3A2900] shadow-xs"
+                          >
+                            <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>{cafeUi.contactKakao}</span>
+                          </a>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => void handleCopyKakao(spotlight.partner.kakaoUrl!)}
+                            className="kp-pressable inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#DFC62F] bg-[#FEE500] px-4 py-2 text-xs font-bold text-[#3C1E1E] cursor-pointer"
+                          >
+                            <span>
+                              {cafeUi.contactKakao}: {spotlight.partner.kakaoUrl}
+                            </span>
+                            {copiedKakao === spotlight.partner.kakaoUrl ? (
+                              <Check className="h-3.5 w-3.5 text-[#065F46]" aria-hidden="true" />
+                            ) : (
+                              <Copy className="h-3 w-3 opacity-75" aria-hidden="true" />
+                            )}
+                          </button>
+                        ))}
+                      {spotlight.partner.linkUrl && (
+                        <a
+                          href={spotlight.partner.linkUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="kp-pressable inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#BBD4CC] bg-white px-4 py-2 text-xs font-bold text-[#265045]"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{cafeUi.contactWebsite}</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )}
+                {/* Subtle playful sketchbook corner page-curl fold */}
+                <span
+                  aria-hidden="true"
+                  className="kp-page-curl pointer-events-none absolute bottom-0 right-0 hidden h-7 w-7 rounded-tl-xl md:block"
+                />
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {/* Proof Photo Lightbox Modal */}
+      {proofLightbox &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="kp-motion-backdrop fixed inset-0 z-[80] flex items-center justify-center bg-[#0F2026]/82 p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            data-testid="proof-lightbox-modal"
+            onClick={() => setProofLightbox(null)}
+          >
+            <div
+              className="relative max-h-[90vh] max-w-4xl overflow-hidden rounded-2xl border-2 border-white/80 bg-white shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
               <button
                 type="button"
-                onClick={() => setSpotlight(null)}
+                onClick={() => setProofLightbox(null)}
                 aria-label={common.close}
-                className="kp-pressable flex h-9 w-9 items-center justify-center rounded-full border border-[#D4BEA0] bg-[#FFFDF8]/95 text-[#4A3828] shadow-sm hover:bg-white cursor-pointer"
+                className="kp-pressable absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-[#1E3B35] shadow-md cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
-            </div>
-
-            {/* LEFT: Hero Animated Character Portrait Stepping Front-and-Center */}
-            <div className="relative flex shrink-0 flex-row items-center gap-4 bg-gradient-to-b from-[#F4E6CF] via-[#EFE0C6] to-[#E6D1AE] px-4 pb-4 pt-14 sm:px-6 md:w-[33%] md:flex-col md:justify-center md:gap-0 md:pb-6 md:pt-12 lg:w-[34%] lg:px-7">
-              <button
-                type="button"
-                onClick={() => setSpotlight(null)}
-                data-testid="cafe-spotlight-back"
-                className="kp-pressable absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-[#CEB696] bg-[#FFFDF8]/95 px-3 py-1.5 text-[11px] font-bold text-[#4A3828] shadow-xs hover:bg-white cursor-pointer md:left-4 md:top-4"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{ui.backToCafe}</span>
-              </button>
-
-              <div className="kp-portrait-hero-in shrink-0 md:mt-2">
-                <div className="kp-char-breathe relative">
-                  <div className="h-24 w-24 overflow-hidden rounded-[22px] border-3 border-[#FFFDF8] bg-[#FBF6EC] shadow-[0_12px_28px_rgba(70,46,24,0.24)] md:h-44 md:w-44 md:rounded-[30px] md:border-4 lg:h-56 lg:w-56">
-                    {spotlight.kind === 'kayla' ? (
-                      <KaylaCharacter2D
-                        className="h-full w-full object-cover object-top"
-                        alt="Kayla Phonics"
-                      />
-                    ) : (
-                      renderPartnerPortrait(
-                        spotlight.partner,
-                        'h-full w-full object-cover object-top'
-                      )
-                    )}
-                  </div>
-                  <span
-                    aria-hidden="true"
-                    className="absolute -bottom-1.5 -right-1.5 flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#FFFDF8] bg-[#FFF8EB] shadow-md md:-bottom-2 md:-right-2 md:h-11 md:w-11"
-                  >
-                    <CafeDrinkCupSvg
-                      drinkType={
-                        spotlight.kind === 'kayla'
-                          ? 'latte'
-                          : spotlight.partner.drinkType || 'genmaicha'
-                      }
-                      size={24}
-                    />
-                  </span>
-                </div>
-              </div>
-
-              <div className="min-w-0 text-left md:mt-4 md:text-center">
-                <div className="inline-block text-[11px] font-bold text-[#4C7549] md:rounded-full md:bg-[#FFFDF8]/90 md:px-3 md:py-0.5 md:shadow-xs">
-                  {spotlight.kind === 'kayla' ? ui.hostTag : ui.partnerTag}
-                </div>
-                <h3 className="font-display mt-0.5 text-xl font-bold text-[#332418] md:mt-1.5 md:text-2xl">
-                  {spotlight.kind === 'kayla' ? 'Kayla Phonics' : spotlight.partner.tutorName}
-                </h3>
-                <p className="mt-0.5 text-xs font-medium text-[#6B543E]">
-                  {spotlight.kind === 'kayla'
-                    ? getCafeDrinkLabel('latte', lang)
-                    : getCafeDrinkLabel(spotlight.partner.drinkType || 'genmaicha', lang)}
-                </p>
+              <img
+                src={proofLightbox.src}
+                alt={proofLightbox.caption}
+                className="max-h-[78vh] w-full object-contain bg-[#F6F9F8]"
+              />
+              <div className="border-t border-[#DDEAE5] bg-white px-4 py-2.5 text-center text-xs font-bold text-[#1E3B35]">
+                {proofLightbox.caption}
               </div>
             </div>
-
-            {/* RIGHT: Visual-Novel Dialogue & Profile Info Box */}
-            <div className="kp-dialogue-pop flex-1 bg-[#FFFDF8] p-4 sm:p-5 md:max-h-[90vh] md:overflow-y-auto md:p-6">
-              {spotlight.kind === 'kayla' ? (
-                <div className="space-y-5">
-                  {/* Direct spoken dialogue bubble */}
-                  <div className="rounded-2xl border border-[#DFD0B8] bg-[#FBF6EB] p-4">
-                    <div className="text-[11px] font-bold text-[#5B8759]">{ui.roleLine}</div>
-                    <p className="mt-1 text-sm italic leading-relaxed text-[#3F3124]">
-                      {ui.kaylaGreeting}
-                    </p>
-                    <p className="mt-2 text-xs font-medium text-[#7B6550]">{t.metaLine}</p>
-                  </div>
-
-                  {/* Clean underline tabs */}
-                  <div
-                    role="tablist"
-                    aria-label="Kayla Phonics profile tabs"
-                    className="flex flex-wrap gap-x-5 gap-y-2 border-b border-[#E6DAC8]"
-                  >
-                    {(['basic', 'journey', 'education'] as KaylaTab[]).map((key) => {
-                      const active = tab === key;
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          role="tab"
-                          aria-selected={active}
-                          data-testid={`about-tab-${key}`}
-                          onClick={() => setTab(key)}
-                          className={`relative pb-2.5 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap sm:text-[13px] ${
-                            active
-                              ? 'text-[#3D5D38]'
-                              : 'text-[#806E5B] hover:text-[#3D2E21]'
-                          }`}
-                        >
-                          <span>{ui.tabs[key]}</span>
-                          {active && (
-                            <span
-                              aria-hidden="true"
-                              className="absolute bottom-[-1px] left-0 right-0 h-[2.5px] rounded-full bg-[#5B8759]"
-                            />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {tab === 'basic' && (
-                    <div className="kp-motion-panel space-y-4" data-testid="about-panel-basic">
-                      <p className="text-sm leading-[1.75] text-[#43372C]">{t.bio}</p>
-
-                      <div className="grid grid-cols-2 gap-y-3 border-y border-[#E6DAC8] py-3.5 sm:grid-cols-4 sm:divide-x sm:divide-[#E6DAC8]">
-                        {t.stats.map((s) => (
-                          <div key={s.label} className="text-center sm:px-2">
-                            <div className="font-display text-xl font-bold text-[#3D5D38] tabular-nums">
-                              {s.value}
-                            </div>
-                            <div className="mt-0.5 text-[11px] font-medium text-[#6C5C4C]">
-                              {s.label}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* MBTI · ENTP Interactive 4-Axis Personality Chart */}
-                      <section
-                        data-testid="kayla-mbti-entp-chart"
-                        aria-label="MBTI ENTP Personality Chart"
-                        className="rounded-2xl border border-[#DFCEB5] bg-[#FAF4E8]/90 p-4 shadow-xs"
-                      >
-                        <div className="flex flex-wrap items-start justify-between gap-2">
-                          <div className="flex items-center gap-3">
-                            <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-xl bg-[#3D5D38] font-display text-base font-bold tracking-wider text-[#FFFDF8] shadow-xs">
-                              ENTP
-                            </div>
-                            <div>
-                              <h4 className="font-display text-sm font-bold text-[#2F3F2C]">
-                                {ui.mbtiHeading}
-                              </h4>
-                              <p className="text-[11px] font-medium text-[#6E5C48]">{ui.mbtiSub}</p>
-                            </div>
-                          </div>
-                          <span className="rounded-full border border-[#D4BEA0] bg-[#FFFDF8] px-2.5 py-0.5 text-[10px] font-semibold text-[#7A634C]">
-                            {ui.mbtiBadgeLabel}
-                          </span>
-                        </div>
-
-                        <div className="mt-3.5 space-y-3">
-                          {ui.mbtiTraits.map((trait) => (
-                            <div key={trait.code} className="space-y-1">
-                              <div className="flex items-center justify-between gap-2 text-[11px]">
-                                <span className="font-bold text-[#2F3F2C]">
-                                  {trait.primary}{' '}
-                                  <span
-                                    className="font-display tabular-nums"
-                                    style={{ color: trait.accent }}
-                                  >
-                                    {trait.pct}%
-                                  </span>
-                                </span>
-                                <span className="font-medium text-[#8B7864]">
-                                  {trait.opposite} {100 - trait.pct}%
-                                </span>
-                              </div>
-                              <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-[#E8DCCA]">
-                                <div
-                                  className="h-full rounded-full transition-all duration-500"
-                                  style={{
-                                    width: `${trait.pct}%`,
-                                    backgroundColor: trait.accent,
-                                  }}
-                                />
-                                <span
-                                  aria-hidden="true"
-                                  className="absolute bottom-0 top-0 left-1/2 w-[1.5px] -translate-x-1/2 bg-[#FFFDF8]/85"
-                                />
-                              </div>
-                              <p className="text-[10.5px] leading-snug text-[#635241]">
-                                {trait.howItHelps}
-                              </p>
-                            </div>
-                          ))}
-                        </div>
-
-                        <p className="mt-3 border-t border-dashed border-[#DFCEB5] pt-2.5 text-[11px] leading-relaxed text-[#54473B]">
-                          {ui.mbtiNote}
-                        </p>
-                      </section>
-
-                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <div className="flex items-start gap-2.5">
-                          <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#5B8759]" aria-hidden="true" />
-                          <div>
-                            <div className="text-xs font-bold text-[#2F3F2C]">{t.overviewCards.whatIsTitle}</div>
-                            <p className="mt-0.5 text-xs leading-relaxed text-[#5C4E41]">
-                              {t.overviewCards.whatIsDesc}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="flex items-start gap-2.5">
-                          <Users className="mt-0.5 h-4 w-4 shrink-0 text-[#C66B5B]" aria-hidden="true" />
-                          <div>
-                            <div className="text-xs font-bold text-[#2F3F2C]">{t.overviewCards.audienceTitle}</div>
-                            <p className="mt-0.5 text-xs leading-relaxed text-[#5C4E41]">
-                              {t.overviewCards.audienceDesc}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="flex items-start gap-2.5">
-                          <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-[#4F7DB8]" aria-hidden="true" />
-                          <div>
-                            <div className="text-xs font-bold text-[#2F3F2C]">
-                              {t.overviewCards.phonicsMontessoriTitle}
-                            </div>
-                            <p className="mt-0.5 text-xs leading-relaxed text-[#5C4E41]">
-                              {t.overviewCards.phonicsMontessoriDesc}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="flex items-start gap-2.5">
-                          <HeartHandshake className="mt-0.5 h-4 w-4 shrink-0 text-[#C9892B]" aria-hidden="true" />
-                          <div>
-                            <div className="text-xs font-bold text-[#2F3F2C]">
-                              {t.overviewCards.oneOnOneTitle}
-                            </div>
-                            <p className="mt-0.5 text-xs leading-relaxed text-[#5C4E41]">
-                              {t.overviewCards.oneOnOneDesc}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {tab === 'journey' && (
-                    <div
-                      className="kp-motion-panel relative space-y-4 border-l-2 border-[#D4E2CE] pl-5"
-                      data-testid="about-panel-journey"
-                    >
-                      {t.journey.map((item) => (
-                        <div key={item.id} className="relative flex items-start gap-3">
-                          <span
-                            aria-hidden="true"
-                            className="absolute -left-[27px] top-3 h-3 w-3 rounded-full border-2 border-[#FFFDF8] bg-[#5B8759]"
-                          />
-                          <OrgEmblemBadge
-                            emblem={resolveKaylaJourneyEmblem(item.id)}
-                            className="mt-0.5"
-                          />
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-[#5B8759] tabular-nums">
-                              <span>{item.period}</span>
-                              <span aria-hidden="true" className="text-[#B8AB98]">
-                                ·
-                              </span>
-                              <span className="text-[#7D664E]">{item.place}</span>
-                            </div>
-                            <h4 className="font-display mt-0.5 text-base font-bold text-[#2F3F2C]">
-                              {item.role}
-                            </h4>
-                            <p className="mt-1 text-xs leading-relaxed text-[#54473B]">{item.summary}</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {tab === 'education' && (
-                    <div
-                      className="kp-motion-panel divide-y divide-[#E7DAC6]"
-                      data-testid="about-panel-education"
-                    >
-                      {t.credentials.map((cred) => (
-                        <div key={cred.title} className="flex items-start gap-3 py-3.5 first:pt-0 last:pb-0">
-                          <OrgEmblemBadge
-                            emblem={resolveKaylaCredentialEmblem(cred.title)}
-                            className="mt-0.5"
-                          />
-                          <div className="min-w-0 flex-1">
-                            <div className="text-[11px] font-bold text-[#8A6D47] tabular-nums">
-                              {cred.period}
-                            </div>
-                            <h4 className="font-display text-base font-bold text-[#2F3F2C]">
-                              {cred.title}
-                            </h4>
-                            <p className="mt-1 text-xs leading-relaxed text-[#54473B]">
-                              {cred.description}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  <div className="flex flex-col gap-3 border-t border-[#E6DAC8] pt-4 sm:flex-row sm:items-center sm:justify-between">
-                    <ContactChannelsBar lang={lang} variant="compact" popoverPosition="top" />
-                    <div className="flex flex-wrap items-center gap-2">
-                      {onExploreCurriculum && (
-                        <button
-                          type="button"
-                          onClick={onExploreCurriculum}
-                          className="kp-pressable inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#7CA678]/45 bg-white px-3.5 py-1.5 text-xs font-bold text-[#3E4C3B] hover:bg-[#F2F7EE] cursor-pointer whitespace-nowrap"
-                        >
-                          <span>{t.ctaExploreCurriculum}</span>
-                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
-                      )}
-                      {onBookTrial && (
-                        <button
-                          type="button"
-                          onClick={onBookTrial}
-                          className="kp-pressable inline-flex min-h-[38px] items-center rounded-xl bg-[#C66B5B] px-4 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-[#AE5849] cursor-pointer whitespace-nowrap"
-                        >
-                          {t.ctaBookTrial}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ) : isArriTutor(spotlight.partner) ? (
-                <div className="space-y-5" data-testid="arri-spotlight-profile">
-                  {/* Direct spoken greeting bubble from Arri (ENFJ · Genmaicha) */}
-                  <div className="rounded-2xl border border-[#C6D8BA] bg-[#F4F8EF] p-4">
-                    <div className="text-[11px] font-bold text-[#4C7A4A]">
-                      {arriContent.roleLine}
-                    </div>
-                    <p className="mt-1 text-sm italic leading-relaxed text-[#2F3F2D]">
-                      {arriContent.greeting}
-                    </p>
-                    <p className="mt-2 text-xs font-medium text-[#5A6E56]">
-                      {arriContent.metaLine}
-                    </p>
-                  </div>
-
-                  {/* Clean underline tabs for Arri */}
-                  <div
-                    role="tablist"
-                    aria-label="Arri profile tabs"
-                    className="flex flex-wrap gap-x-5 gap-y-2 border-b border-[#E6DAC8]"
-                  >
-                    {(['basic', 'journey', 'education'] as KaylaTab[]).map((key) => {
-                      const active = arriTab === key;
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          role="tab"
-                          aria-selected={active}
-                          data-testid={`arri-tab-${key}`}
-                          onClick={() => setArriTab(key)}
-                          className={`relative pb-2.5 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap sm:text-[13px] ${
-                            active
-                              ? 'text-[#3D5D38]'
-                              : 'text-[#806E5B] hover:text-[#3D2E21]'
-                          }`}
-                        >
-                          <span>{ui.tabs[key]}</span>
-                          {active && (
-                            <span
-                              aria-hidden="true"
-                              className="absolute bottom-[-1px] left-0 right-0 h-[2.5px] rounded-full bg-[#5E9E6E]"
-                            />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {arriTab === 'basic' && (
-                    <div className="kp-motion-panel space-y-4" data-testid="arri-panel-basic">
-                      <div>
-                        <div className="text-xs font-bold text-[#4C7A4A]">
-                          {arriContent.fullName}
-                        </div>
-                        <p className="mt-1 text-sm leading-[1.75] text-[#43372C]">
-                          {arriContent.bio}
-                        </p>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-y-3 border-y border-[#E6DAC8] py-3.5 sm:grid-cols-4 sm:divide-x sm:divide-[#E6DAC8]">
-                        {arriContent.stats.map((s) => (
-                          <div key={s.label} className="text-center sm:px-2">
-                            <div className="font-display text-xl font-bold text-[#3D6A43] tabular-nums">
-                              {s.value}
-                            </div>
-                            <div className="mt-0.5 text-[11px] font-medium text-[#6C5C4C]">
-                              {s.label}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* MBTI · ENFJ Interactive 4-Axis Personality Chart */}
-                      <section
-                        data-testid="arri-mbti-enfj-chart"
-                        aria-label="MBTI ENFJ Personality Chart"
-                        className="rounded-2xl border border-[#CBDCC2] bg-[#F3F8EE]/90 p-4 shadow-xs"
-                      >
-                        <div className="flex flex-wrap items-start justify-between gap-2">
-                          <div className="flex items-center gap-3">
-                            <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-xl bg-[#4E7E53] font-display text-base font-bold tracking-wider text-[#FFFDF8] shadow-xs">
-                              ENFJ
-                            </div>
-                            <div>
-                              <h4 className="font-display text-sm font-bold text-[#2F3F2C]">
-                                {arriContent.mbtiHeading}
-                              </h4>
-                              <p className="text-[11px] font-medium text-[#5A6D57]">
-                                {arriContent.mbtiSub}
-                              </p>
-                            </div>
-                          </div>
-                          <span className="rounded-full border border-[#BDD3B2] bg-[#FFFDF8] px-2.5 py-0.5 text-[10px] font-semibold text-[#546B4F]">
-                            {arriContent.mbtiBadgeLabel}
-                          </span>
-                        </div>
-
-                        <div className="mt-3.5 space-y-3">
-                          {arriContent.mbtiTraits.map((trait) => (
-                            <div key={trait.code} className="space-y-1">
-                              <div className="flex items-center justify-between gap-2 text-[11px]">
-                                <span className="font-bold text-[#2F3F2C]">
-                                  {trait.primary}{' '}
-                                  <span
-                                    className="font-display tabular-nums"
-                                    style={{ color: trait.accent }}
-                                  >
-                                    {trait.pct}%
-                                  </span>
-                                </span>
-                                <span className="font-medium text-[#7D8A78]">
-                                  {trait.opposite} {100 - trait.pct}%
-                                </span>
-                              </div>
-                              <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-[#DCE6D5]">
-                                <div
-                                  className="h-full rounded-full transition-all duration-500"
-                                  style={{
-                                    width: `${trait.pct}%`,
-                                    backgroundColor: trait.accent,
-                                  }}
-                                />
-                                <span
-                                  aria-hidden="true"
-                                  className="absolute bottom-0 top-0 left-1/2 w-[1.5px] -translate-x-1/2 bg-[#FFFDF8]/85"
-                                />
-                              </div>
-                              <p className="text-[10.5px] leading-snug text-[#546350]">
-                                {trait.howItHelps}
-                              </p>
-                            </div>
-                          ))}
-                        </div>
-
-                        <p className="mt-3 border-t border-dashed border-[#CBDCC2] pt-2.5 text-[11px] leading-relaxed text-[#485745]">
-                          {arriContent.mbtiNote}
-                        </p>
-                      </section>
-
-                      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#DFCEB5] bg-[#FAF5EB] px-3.5 py-2.5 text-xs text-[#4C3F30]">
-                        <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#5E9E6E]" aria-hidden="true" />
-                        <span className="font-bold">{arriContent.interestsLabel}:</span>
-                        <span>{arriContent.interestsValue}</span>
-                      </div>
-                    </div>
-                  )}
-
-                  {arriTab === 'journey' && (
-                    <div
-                      className="kp-motion-panel relative space-y-4 border-l-2 border-[#C8DDC0] pl-5"
-                      data-testid="arri-panel-journey"
-                    >
-                      {arriContent.journey.map((item) => (
-                        <div key={item.id} className="relative flex items-start gap-3">
-                          <span
-                            aria-hidden="true"
-                            className="absolute -left-[27px] top-3 h-3 w-3 rounded-full border-2 border-[#FFFDF8] bg-[#5E9E6E]"
-                          />
-                          <OrgEmblemBadge
-                            emblem={resolveArriJourneyEmblem(item.id)}
-                            className="mt-0.5"
-                          />
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-[#4C7A4A] tabular-nums">
-                              <span>{item.period}</span>
-                              <span aria-hidden="true" className="text-[#B8AB98]">
-                                ·
-                              </span>
-                              <span className="text-[#6F5E4A]">{item.place}</span>
-                            </div>
-                            <h4 className="font-display mt-0.5 text-base font-bold text-[#2F3F2C]">
-                              {item.role}
-                            </h4>
-                            <p className="mt-1 text-xs leading-relaxed text-[#54473B]">
-                              {item.summary}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {arriTab === 'education' && (
-                    <div
-                      className="kp-motion-panel divide-y divide-[#E7DAC6]"
-                      data-testid="arri-panel-education"
-                    >
-                      {arriContent.credentials.map((cred) => (
-                        <div
-                          key={cred.title}
-                          className="flex items-start gap-3 py-3.5 first:pt-0 last:pb-0"
-                        >
-                          <OrgEmblemBadge
-                            emblem={resolveArriCredentialEmblem(cred.title, cred.description)}
-                            className="mt-0.5"
-                          />
-                          <div className="min-w-0 flex-1">
-                            <div className="text-[11px] font-bold text-[#6E7E46] tabular-nums">
-                              {cred.period}
-                            </div>
-                            <h4 className="font-display text-base font-bold text-[#2F3F2C]">
-                              {cred.title}
-                            </h4>
-                            <p className="mt-1 text-xs leading-relaxed text-[#54473B]">
-                              {cred.description}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  <div className="space-y-3 border-t border-[#E6DAC8] pt-4">
-                    {/* Arri's open tuition & monthly capacity strip */}
-                    <div
-                      data-testid="arri-tuition-capacity"
-                      className="grid grid-cols-1 gap-2.5 rounded-2xl border border-[#C6D8BA] bg-[#F4F8EF] p-3.5 sm:grid-cols-2"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#4C7A4A] border border-[#C6D8BA] shadow-xs">
-                          <Sparkles className="h-4 w-4" aria-hidden="true" />
-                        </span>
-                        <div className="min-w-0">
-                          <div className="text-[10.5px] font-semibold text-[#5A6E56]">
-                            {arriContent.tuitionLabel}
-                          </div>
-                          <div className="font-display text-sm font-bold text-[#2F4A2D] tabular-nums">
-                            {arriContent.tuitionValue}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2.5">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#4C7A4A] border border-[#C6D8BA] shadow-xs">
-                          <Users className="h-4 w-4" aria-hidden="true" />
-                        </span>
-                        <div className="min-w-0">
-                          <div className="text-[10.5px] font-semibold text-[#5A6E56]">
-                            {arriContent.capacityLabel}
-                          </div>
-                          <div className="font-display text-sm font-bold text-[#2F4A2D]">
-                            {arriContent.capacityValue}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#5A6E56]">
-                      <span className="inline-flex items-center gap-1.5">
-                        <MapPin className="h-3.5 w-3.5 text-[#5E9E6E]" aria-hidden="true" />
-                        <span>{spotlight.partner.area}</span>
-                      </span>
-                      <span className="text-[11px] font-medium text-[#6C5C4C]">
-                        {arriContent.contactNote}
-                      </span>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <a
-                        href={spotlight.partner.zaloUrl || ARRI_CONTACT.zaloUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        data-testid="arri-zalo-link"
-                        className="kp-pressable inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#0068FF] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#0056D6]"
-                      >
-                        <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                        <span>
-                          {cafeUi.contactZalo} ({ARRI_CONTACT.phoneDisplay})
-                        </span>
-                        <ExternalLink className="h-3 w-3 opacity-85" aria-hidden="true" />
-                      </a>
-                      <a
-                        href={`mailto:${ARRI_CONTACT.email}`}
-                        className="kp-pressable inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#C6D4B8] bg-white px-4 py-2 text-xs font-bold text-[#3C5639] shadow-xs"
-                      >
-                        <Mail className="h-3.5 w-3.5 text-[#B44438]" aria-hidden="true" />
-                        <span>
-                          {arriContent.contactEmailLabel} ({ARRI_CONTACT.email})
-                        </span>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-5">
-                  {/* Spoken greeting bubble from other Partner Tutor */}
-                  <div className="rounded-2xl border border-[#E5C9B9] bg-[#FDF5EF] p-4">
-                    <div className="text-xs font-bold text-[#B9624F]">
-                      {spotlight.partner.specialty}
-                    </div>
-                    <p className="mt-1 text-sm italic leading-relaxed text-[#462F24]">
-                      {ui.partnerGreeting(
-                        spotlight.partner.tutorName,
-                        spotlight.partner.specialty
-                      )}
-                    </p>
-                  </div>
-
-                  <div className="space-y-3">
-                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6E5644]">
-                      <MapPin className="h-4 w-4 text-[#B9624F]" aria-hidden="true" />
-                      <span>{spotlight.partner.area}</span>
-                    </div>
-                    <p className="text-sm leading-[1.78] text-[#45382C]">
-                      {spotlight.partner.bio}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2.5 border-t border-[#EADFD0] pt-4">
-                    {spotlight.partner.zaloUrl && (
-                      <a
-                        href={spotlight.partner.zaloUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="kp-pressable inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#0068FF] px-4 py-2 text-xs font-bold text-white shadow-xs"
-                      >
-                        <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{cafeUi.contactZalo}</span>
-                      </a>
-                    )}
-                    {spotlight.partner.kakaoUrl &&
-                      (resolveKakaoHref(spotlight.partner.kakaoUrl) ? (
-                        <a
-                          href={resolveKakaoHref(spotlight.partner.kakaoUrl)!}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="kp-pressable inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#FEE500] px-4 py-2 text-xs font-bold text-[#3A2900] shadow-xs"
-                        >
-                          <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>{cafeUi.contactKakao}</span>
-                        </a>
-                      ) : (
-                        <span className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#DFC62F] bg-[#FFF8C8] px-4 py-2 text-xs font-bold text-[#4A3700]">
-                          <span>
-                            {cafeUi.contactKakao}: {spotlight.partner.kakaoUrl}
-                          </span>
-                        </span>
-                      ))}
-                    {spotlight.partner.linkUrl && (
-                      <a
-                        href={spotlight.partner.linkUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="kp-pressable inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#CBB69A] bg-white px-4 py-2 text-xs font-bold text-[#4A3B2D]"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{cafeUi.contactWebsite}</span>
-                      </a>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
           </div>,
           document.body
         )}

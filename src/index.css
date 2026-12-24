@@ -4,8 +4,8 @@
   html {
     scroll-behavior: smooth;
     font-family: 'Plus Jakarta Sans', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans SC', system-ui, sans-serif;
-    color: #3E4C3B;
-    background-color: #FCF9F0;
+    color: #2F3E37;
+    background-color: #F5F8F7;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -315,14 +315,108 @@
   animation: kpSpeechBounce 2.8s ease-in-out infinite;
 }
 
-.kp-fish-swim-a {
-  animation: kpFishSwimA 7.5s ease-in-out infinite;
-  will-change: transform;
+/* Open Sketchbook / Doodle Flipbook Page Motion */
+@keyframes kpBookFlipNext {
+  0% {
+    opacity: 0.18;
+    transform: perspective(1400px) rotateY(-34deg) translate3d(20px, 0, 0) scale(0.975);
+    transform-origin: left center;
+    filter: brightness(0.96);
+  }
+  55% {
+    opacity: 0.92;
+    transform: perspective(1400px) rotateY(-6deg) translate3d(3px, 0, 0) scale(0.996);
+    transform-origin: left center;
+    filter: brightness(1);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1400px) rotateY(0deg) translate3d(0, 0, 0) scale(1);
+    transform-origin: left center;
+    filter: brightness(1);
+  }
 }
 
+@keyframes kpBookFlipPrev {
+  0% {
+    opacity: 0.18;
+    transform: perspective(1400px) rotateY(34deg) translate3d(-20px, 0, 0) scale(0.975);
+    transform-origin: right center;
+    filter: brightness(0.96);
+  }
+  55% {
+    opacity: 0.92;
+    transform: perspective(1400px) rotateY(6deg) translate3d(-3px, 0, 0) scale(0.996);
+    transform-origin: right center;
+    filter: brightness(1);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1400px) rotateY(0deg) translate3d(0, 0, 0) scale(1);
+    transform-origin: right center;
+    filter: brightness(1);
+  }
+}
+
+@keyframes kpCarouselSlideNext {
+  0% {
+    opacity: 0.2;
+    transform: translate3d(28px, 0, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes kpCarouselSlidePrev {
+  0% {
+    opacity: 0.2;
+    transform: translate3d(-28px, 0, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.kp-book-flip-next {
+  animation: kpBookFlipNext 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+.kp-book-flip-prev {
+  animation: kpBookFlipPrev 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+.kp-carousel-slide-next {
+  animation: kpCarouselSlideNext 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.kp-carousel-slide-prev {
+  animation: kpCarouselSlidePrev 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.kp-sketch-paper {
+  background-color: #FCFEFD;
+  background-image: radial-gradient(rgba(74, 139, 111, 0.14) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.kp-page-curl {
+  background: linear-gradient(135deg, transparent 48%, #DCECE6 49%, #F4FAF8 70%, #CFE2DC 100%);
+  box-shadow: -3px -3px 8px rgba(32, 68, 62, 0.08);
+}
+
+/* Pond illustrations kept calm and still (no 3D swimming motion) */
+.kp-fish-swim-a,
 .kp-fish-swim-b {
-  animation: kpFishSwimB 8.2s ease-in-out infinite;
-  will-change: transform;
+  animation: none;
 }
 
 

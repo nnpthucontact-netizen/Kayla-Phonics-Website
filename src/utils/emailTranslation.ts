@@ -198,27 +198,27 @@ export function buildParentConfirmationEmail(params: {
       case 'en':
         return {
           subject: `[Kayla Phonics] Trial Confirmed! (${slotsText})`,
-          body: `Dear ${parentName},\n\nGreat news! Kayla has confirmed ${childName}'s 1:1 Trial session.\n- Receipt ID: ${receiptId}\n- Time: ${slotsText}\n- Location / Format: ${locationLabel}\n\nWe look forward to welcoming ${childName}! Feel free to reply to this email or contact Zalo (0777 219 727) / KakaoTalk (kaylakayla).\n\nWarmly,\nKayla Phonics`,
+          body: `Dear ${parentName},\n\nGreat news! Kayla has confirmed ${childName}'s 1:1 Trial session.\n- Receipt ID: ${receiptId}\n- Time: ${slotsText}\n- Location / Format: ${locationLabel}\n\nWe look forward to welcoming ${childName}! Feel free to reply to this email or message us via Zalo (button below) / KakaoTalk (kaylakayla).\n\nWarmly,\nKayla Phonics`,
         };
       case 'ko':
         return {
           subject: `[Kayla Phonics] 체험 수업 확정 안내 (${slotsText})`,
-          body: `안녕하세요 ${parentName} 어머님/아버님,\n\n${childName} 학생의 1:1 체험 수업 일정이 확정되었습니다.\n- 접수 번호: ${receiptId}\n- 수업 시간: ${slotsText}\n- 장소 / 형태: ${locationLabel}\n\n문의 사항이 있으시면 이메일 또는 Zalo(0777 219 727) / KakaoTalk(kaylakayla)으로 편하게 연락해 주세요.\n\n감사합니다.\nKayla Phonics 드림`,
+          body: `안녕하세요 ${parentName} 어머님/아버님,\n\n${childName} 학생의 1:1 체험 수업 일정이 확정되었습니다.\n- 접수 번호: ${receiptId}\n- 수업 시간: ${slotsText}\n- 장소 / 형태: ${locationLabel}\n\n문의 사항이 있으시면 이메일 또는 Zalo(하단 링크) / KakaoTalk(kaylakayla)으로 편하게 연락해 주세요.\n\n감사합니다.\nKayla Phonics 드림`,
         };
       case 'zh':
         return {
           subject: `[Kayla Phonics] 试听课已确认！（${slotsText}）`,
-          body: `尊敬的 ${parentName} 家长您好：\n\nKayla 老师已确认 ${childName} 的 1对1 试听课时间：\n- 预约编号：${receiptId}\n- 试听时间：${slotsText}\n- 地点 / 形式：${locationLabel}\n\n期待与宝贝见面！如有需要请回复此邮件或联系 Zalo (0777 219 727) / KakaoTalk (kaylakayla)。\n\nKayla Phonics 敬上`,
+          body: `尊敬的 ${parentName} 家长您好：\n\nKayla 老师已确认 ${childName} 的 1对1 试听课时间：\n- 预约编号：${receiptId}\n- 试听时间：${slotsText}\n- 地点 / 形式：${locationLabel}\n\n期待与宝贝见面！如有需要请回复此邮件或通过 Zalo（下方链接）/ KakaoTalk (kaylakayla) 联系。\n\nKayla Phonics 敬上`,
         };
       case 'ja':
         return {
           subject: `[Kayla Phonics] 体験レッスン確定のお知らせ (${slotsText})`,
-          body: `${parentName} 様\n\n${childName} さまの1対1体験レッスンが確定いたしました。\n- 受付番号：${receiptId}\n- 日時：${slotsText}\n- 場所・形式：${locationLabel}\n\nご質問がございましたら、メールまたは Zalo (0777 219 727) / KakaoTalk (kaylakayla) までお気軽にご連絡ください。\n\nKayla Phonics`,
+          body: `${parentName} 様\n\n${childName} さまの1対1体験レッスンが確定いたしました。\n- 受付番号：${receiptId}\n- 日時：${slotsText}\n- 場所・形式：${locationLabel}\n\nご質問がございましたら、メールまたは Zalo（下記リンク）/ KakaoTalk (kaylakayla) までお気軽にご連絡ください。\n\nKayla Phonics`,
         };
       default:
         return {
           subject: `[Kayla Phonics] Xác nhận lịch học thử thành công! (${slotsText})`,
-          body: `Chào anh/chị ${parentName},\n\nCô Kayla đã xác nhận lịch học thử 1:1 cho bé ${childName}:\n- Mã phiếu: ${receiptId}\n- Thời gian: ${slotsText}\n- Địa điểm / Hình thức: ${locationLabel}\n\nRất mong được đón bé! Nếu cần hỗ trợ thêm, ba mẹ có thể trả lời email này hoặc nhắn Zalo (0777 219 727) / KakaoTalk (kaylakayla).\n\nThân mến,\nKayla Phonics`,
+          body: `Chào anh/chị ${parentName},\n\nCô Kayla đã xác nhận lịch học thử 1:1 cho bé ${childName}:\n- Mã phiếu: ${receiptId}\n- Thời gian: ${slotsText}\n- Địa điểm / Hình thức: ${locationLabel}\n\nRất mong được đón bé! Nếu cần hỗ trợ thêm, ba mẹ có thể trả lời email này hoặc nhắn Zalo (nút bên dưới) / KakaoTalk (kaylakayla).\n\nThân mến,\nKayla Phonics`,
         };
     }
   }
@@ -468,8 +468,8 @@ export function buildParentConfirmationEmailHtml(params: {
         <div><strong>Slot:</strong> ${escapeHtml(slotsText)}</div>
         <div><strong>Area / Format:</strong> ${escapeHtml(params.locationLabel)}</div>
       </div>
-      <div style="margin-top:14px;padding:12px 14px;border-radius:12px;background:#FFFBE0;border:1px solid #E5C935;font-size:12.5px;color:#4A3B00;">
-        <strong>KakaoTalk:</strong> <span style="font-family:monospace;font-weight:800;">kaylakayla</span> · <strong>Email:</strong> nnpthu.contact@gmail.com · <strong>Zalo:</strong> 0777 219 727
+      <div style="margin-top:14px;padding:12px 14px;border-radius:12px;background:#F0F9FF;border:1px solid #93C5FD;font-size:12.5px;color:#1E3A5F;">
+        <strong>KakaoTalk:</strong> <span style="font-family:monospace;font-weight:800;">kaylakayla</span> · <strong>Email:</strong> nnpthu.contact@gmail.com · <strong>Zalo:</strong> <a href="https://zalo.me/84777219727" style="color:#0068FF;font-weight:700;text-decoration:none;">Open Zalo</a>
       </div>
     </div>
     <div style="padding:12px 24px;background:#FAF4E6;border-top:1px solid #E5D9C1;font-size:11.5px;color:#6E7D6A;text-align:center;">

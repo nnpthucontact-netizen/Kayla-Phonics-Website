@@ -57,15 +57,6 @@ const PROGRAM_KEYS: Array<'all' | StudentProgramKey> = [
   'other',
 ];
 
-const SWIM_PATHS = [
-  { top: '18%', left: '14%', delay: '0s', duration: '6.8s', flip: false },
-  { top: '44%', left: '56%', delay: '-2.1s', duration: '7.6s', flip: true },
-  { top: '62%', left: '24%', delay: '-1.3s', duration: '8.1s', flip: false },
-  { top: '22%', left: '68%', delay: '-3.2s', duration: '7.2s', flip: true },
-  { top: '60%', left: '66%', delay: '-0.8s', duration: '6.5s', flip: false },
-  { top: '36%', left: '30%', delay: '-2.6s', duration: '7.9s', flip: false },
-];
-
 const EXTRA_LABELS: Record<
   LangCode,
   {
@@ -324,105 +315,156 @@ export const StudentFishPondModal: React.FC<StudentFishPondModalProps> = ({
         title={ui.modalTitle}
       />
 
-      <div className="space-y-4" data-testid="student-fish-pond-modal">
-        {/* Peaceful Animated Storybook Pond */}
+      <div className="space-y-5" data-testid="student-fish-pond-modal">
+        {/* Serene 2D Watercolor Ocean & Message-in-a-Bottle Scrapbook Stage (Zero 3D motion) */}
         <div
-          className="relative h-[230px] w-full overflow-hidden rounded-3xl border-2 border-[#7BBBD4]/55 shadow-inner sm:h-[260px]"
-          style={{
-            background:
-              'radial-gradient(circle at 25% 22%, #CBEFFA 0%, #8FD1E8 48%, #63B0D1 100%)',
-          }}
+          data-testid="pond-calm-2d-illustration"
+          className="relative w-full overflow-hidden rounded-[26px] border-2 border-[#B8D6E2] bg-[#EAF6FA] shadow-[0_14px_34px_rgba(28,74,94,0.14)]"
         >
-          {/* Decorative ripples & lily pads */}
+          {/* Decorative coastal sea-mail top ribbon */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-6 top-6 h-12 w-12 rounded-full border border-white/40"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute right-12 top-12 h-16 w-16 rounded-full border border-white/35"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-5 left-10 h-10 w-16 rounded-full bg-[#68A86C]/75 shadow-sm"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-7 right-10 h-9 w-14 rounded-full bg-[#77B876]/75 shadow-sm"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-11 right-16 h-4 w-4 rounded-full bg-[#F6B4C6] shadow-xs"
+            className="h-2 w-full bg-[repeating-linear-gradient(90deg,#3C89A8_0px,#3C89A8_26px,#B9E2F0_26px,#B9E2F0_42px,#E5D4B6_42px,#E5D4B6_56px)]"
           />
 
-          {loading ? (
-            <div className="flex h-full items-center justify-center text-white">
-              <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
+          <div className="relative px-4 pb-12 pt-5 sm:px-6 sm:pt-6">
+            {/* Soft watercolor ocean backdrop photo */}
+            <img
+              src={bottleOceanImg}
+              alt={ex.bottleHeader}
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-35"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#F4FBFE]/75 via-[#D9F0F8]/70 to-[#BEE3F1]/82"
+            />
+
+            {/* Vintage Sea-Mail stamp watermark in upper right */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute right-4 top-3 hidden h-16 w-16 -rotate-12 flex-col items-center justify-center rounded-full border-2 border-dashed border-[#3C82A0]/50 bg-white/45 text-[#2B6B86]/80 sm:flex"
+            >
+              <span className="text-[7px] font-bold tracking-[0.14em]">{ex.seaPostLabel}</span>
+              <svg width="24" height="9" viewBox="0 0 26 10" fill="none" className="my-0.5">
+                <path d="M1 3C4 0.5 7 5.5 10 3C13 0.5 16 5.5 19 3C22 0.5 24 4 25 3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+                <path d="M1 7C4 4.5 7 9.5 10 7C13 4.5 16 9.5 19 7C22 4.5 24 8 25 7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+              </svg>
+              <span className="text-[6.5px] font-semibold tracking-wider">KAYLA</span>
             </div>
-          ) : filtered.length === 0 ? (
-            <div className="flex h-full flex-col items-center justify-center px-6 text-center text-[#1B4A61]">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/75 shadow-sm">
-                <Fish className="h-7 w-7 text-[#2E82A8]" aria-hidden="true" />
+
+            <div className="relative z-10 mb-4 flex justify-center sm:justify-start">
+              <span className="inline-flex items-center gap-2 rounded-sm border border-[#B8A07B]/70 bg-[#FFFCF4]/95 px-3.5 py-1 text-[10.5px] font-bold tracking-[0.12em] text-[#5B4B33] shadow-xs -rotate-1">
+                <svg
+                  width="14"
+                  height="16"
+                  viewBox="0 0 18 22"
+                  fill="none"
+                  aria-hidden="true"
+                  className="shrink-0"
+                >
+                  <rect x="6.5" y="1" width="5" height="3.2" rx="0.8" fill="#B88758" stroke="#6E4C2B" strokeWidth="1" />
+                  <path
+                    d="M6 4.2H12L12.6 7.5C14.8 8.6 15.6 10.6 15.6 13.5V18.2C15.6 19.7 14.4 20.8 12.9 20.8H5.1C3.6 20.8 2.4 19.7 2.4 18.2V13.5C2.4 10.6 3.2 8.6 5.4 7.5L6 4.2Z"
+                    fill="#D9F1FA"
+                    stroke="#3E7C96"
+                    strokeWidth="1.2"
+                  />
+                  <rect x="5.8" y="11" width="6.4" height="6.8" rx="1" fill="#FBF0CF" stroke="#A6824C" strokeWidth="0.9" />
+                  <line x1="7.2" y1="13.2" x2="10.8" y2="13.2" stroke="#A6824C" strokeWidth="0.8" />
+                  <line x1="7.2" y1="15.3" x2="10" y2="15.3" stroke="#A6824C" strokeWidth="0.8" />
+                </svg>
+                <span className="uppercase">{ex.bottleHeader}</span>
+              </span>
+            </div>
+
+            {loading ? (
+              <div className="relative z-10 flex min-h-[160px] items-center justify-center text-[#1B5C79]">
+                <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
               </div>
-              <p className="mt-2.5 font-display text-sm font-bold sm:text-base">{ui.emptyTitle}</p>
-              <p className="mt-1 max-w-md text-xs font-medium text-[#245973]">{ui.emptyBody}</p>
-            </div>
-          ) : (
-            <div className="relative h-full w-full">
-              {filtered.slice(0, 12).map((student, idx) => {
-                const slot = SWIM_PATHS[idx % SWIM_PATHS.length];
-                const meta = getStudentFishMeta(student.fishSpecies);
-                const isActive = selectedId === student.id;
-                const rowShift = idx >= 6 ? ((idx - 6) * 14) % 45 : 0;
-                return (
-                  <button
-                    key={student.id}
-                    type="button"
-                    onClick={() => setSelectedId(student.id)}
-                    data-testid={`pond-fish-${student.id}`}
-                    className={`kp-pressable absolute flex flex-col items-center rounded-2xl px-2 py-1 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                      idx % 2 === 0 ? 'kp-fish-swim-a' : 'kp-fish-swim-b'
-                    } ${isActive ? 'z-20 scale-110' : 'z-10 hover:scale-105'}`}
-                    style={{
-                      top: `calc(${slot.top} + ${idx >= 6 ? 10 : 0}%)`,
-                      left: `calc(${slot.left} - ${rowShift * 0.25}%)`,
-                      animationDelay: slot.delay,
-                      animationDuration: slot.duration,
-                    }}
-                  >
-                    <span
-                      className={`rounded-full p-1 transition-shadow ${
-                        isActive ? 'bg-white/85 shadow-md ring-2 ring-[#FFE99F]' : ''
-                      }`}
+            ) : filtered.length === 0 ? (
+              <div className="relative z-10 flex min-h-[170px] flex-col items-center justify-center px-4 text-center text-[#1B4A61]">
+                <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#8BBCD0] bg-white/90 shadow-xs">
+                  <Fish className="h-7 w-7 text-[#2E82A8]" aria-hidden="true" />
+                </div>
+                <p className="mt-2.5 font-display text-sm font-bold sm:text-base">{ui.emptyTitle}</p>
+                <p className="mt-1 max-w-md text-xs font-medium text-[#245973]">{ui.emptyBody}</p>
+              </div>
+            ) : (
+              <div className="relative z-10 flex min-h-[175px] flex-wrap items-end justify-center gap-4 pb-2 sm:gap-6">
+                {filtered.slice(0, 12).map((student, idx) => {
+                  const meta = getStudentFishMeta(student.fishSpecies);
+                  const isActive = selectedId === student.id;
+                  const tilt = idx % 3 === 0 ? '-rotate-2' : idx % 3 === 1 ? 'rotate-1' : 'rotate-2';
+                  return (
+                    <button
+                      key={student.id}
+                      type="button"
+                      onClick={() => setSelectedId(student.id)}
+                      data-testid={`pond-fish-${student.id}`}
+                      className={`group relative flex flex-col items-center cursor-pointer transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6A8C] rounded-2xl ${tilt}`}
                     >
-                      <StudentFishSvg species={student.fishSpecies} size={56} flipX={slot.flip} />
-                    </span>
-                    <span
-                      className="mt-0.5 rounded-full border border-white/60 px-2 py-0.5 text-[10.5px] font-bold shadow-xs whitespace-nowrap"
-                      style={{
-                        backgroundColor: 'rgba(255,253,245,0.94)',
-                        color: meta.accentHex,
-                      }}
-                    >
-                      {student.studentName}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
+                      {/* Cork stopper + bottle neck */}
+                      <div className="relative flex flex-col items-center">
+                        <span
+                          aria-hidden="true"
+                          className="h-2.5 w-6 rounded-t-[3px] border border-[#7A5230] bg-[#C49160] shadow-xs"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="h-2 w-8 border-x-2 border-[#5D9BB5] bg-[#E8F7FC]/90"
+                        />
+                        {/* Twine cord tied at neck */}
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-[11px] h-[2px] w-10 bg-[#A78254]"
+                        />
+                      </div>
 
-          <div
-            className="pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 max-w-[calc(100%-24px)] truncate whitespace-nowrap rounded-full border border-white/55 px-3.5 py-1 text-[11px] font-semibold text-[#1B4A61]"
-            style={{ backgroundColor: 'rgba(255,253,248,0.88)' }}
-          >
-            {ui.poolHint}
+                      {/* Glass bottle body holding rolled letter + student fish */}
+                      <div
+                        className={`relative -mt-[1px] flex min-h-[112px] w-[112px] flex-col items-center justify-between overflow-hidden rounded-t-[20px] rounded-b-[22px] border-2 px-2 pb-2 pt-2 shadow-[0_8px_18px_rgba(25,74,94,0.16)] backdrop-blur-[2px] transition-all sm:w-[126px] ${
+                          isActive
+                            ? 'border-[#1E6A8C] bg-white/95 ring-4 ring-[#63B0CC]/45'
+                            : 'border-[#6EAAC2] bg-[#EDF9FD]/85 group-hover:border-[#2E7FA0] group-hover:bg-white/92'
+                        }`}
+                      >
+                        {/* Subtle glass reflection streak */}
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute left-1.5 top-2 h-16 w-1.5 rounded-full bg-white/70"
+                        />
+                        <div className="mt-0.5 flex h-12 w-12 items-center justify-center rounded-full border border-[#D4C3A3]/75 bg-[#FFFCF4]/92 shadow-xs">
+                          <StudentFishSvg species={student.fishSpecies} size={38} />
+                        </div>
+                        {/* Rolled kraft twine nameplate inside bottle */}
+                        <span
+                          className="mt-1.5 w-full rounded-[5px] border border-[#C9B38B]/80 bg-[#FFFDF4] px-1.5 py-0.5 text-center text-[10.5px] font-bold leading-tight shadow-xs whitespace-normal break-words"
+                          style={{ color: meta.accentHex }}
+                        >
+                          {student.studentName}
+                        </span>
+                      </div>
+
+                      {/* Soft foam wave cradle underneath */}
+                      <span
+                        aria-hidden="true"
+                        className="mt-0.5 h-2 w-16 rounded-full bg-white/70 blur-[1px]"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 max-w-[calc(100%-24px)] truncate whitespace-nowrap rounded-full border border-[#96C2D4]/80 bg-[#FFFCF5]/94 px-3.5 py-1 text-[11px] font-semibold text-[#1E5066] shadow-xs">
+              {ui.poolHint}
+            </div>
           </div>
         </div>
 
-        {/* Program Filter Tabs */}
+        {/* Program Filter Tabs (Clean Sea-Glass Strip) */}
         <div
-          className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-[#7BBBD4]/35 bg-white/90 p-1.5"
+          className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-[#B8D6E2] bg-white p-1.5 shadow-xs"
           role="tablist"
           aria-label="Student programs"
         >
@@ -438,13 +480,13 @@ export const StudentFishPondModal: React.FC<StudentFishPondModalProps> = ({
                 aria-selected={active}
                 onClick={() => setFilterProgram(key)}
                 className={`kp-pressable inline-flex min-h-[34px] items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-bold transition-colors cursor-pointer ${
-                  active ? 'bg-[#3B82A6] text-white' : 'text-[#3B5968] hover:bg-[#EAF5FA]'
+                  active ? 'bg-[#367FA0] text-white shadow-xs' : 'text-[#315566] hover:bg-[#EAF5FA]'
                 }`}
               >
                 <span>{label}</span>
                 <span
                   className={`rounded-full px-1.5 py-0.2 text-[10px] tabular-nums ${
-                    active ? 'bg-white/25 text-white' : 'bg-[#EAF5FA] text-[#3B82A6]'
+                    active ? 'bg-white/25 text-white' : 'bg-[#EAF5FA] text-[#2B6E8C]'
                   }`}
                 >
                   {countsByProgram[key] ?? 0}
@@ -454,39 +496,46 @@ export const StudentFishPondModal: React.FC<StudentFishPondModalProps> = ({
           })}
         </div>
 
-        {/* Student Fish Cards Grid */}
+        {/* Scrapbook Sea-Post Letter Cards Grid */}
         {!loading && filtered.length > 0 && (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((student) => {
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {filtered.map((student, idx) => {
               const meta = getStudentFishMeta(student.fishSpecies);
               const active = selectedId === student.id;
               const ageText = formatStudentAge(student.age, ui.ageSuffix);
               const hasLinkedFb = findLinkedFeedbacksForStudent(student, feedbacks).length > 0;
+              const tapeColor = idx % 2 === 0 ? 'bg-[#A2D6E8]/80 border-[#6AAEC7]/40 -rotate-3' : 'bg-[#E5CEAA]/80 border-[#BE9F72]/40 rotate-2';
               return (
                 <button
                   key={student.id}
                   type="button"
                   onClick={() => setSelectedId(student.id)}
                   data-testid={`pond-card-${student.id}`}
-                  className={`kp-card-lift flex flex-col justify-between rounded-2xl border-2 p-4 text-left transition-all cursor-pointer ${
+                  className={`kp-card-lift relative flex flex-col justify-between rounded-[18px] border-2 p-4 pt-5 text-left transition-all cursor-pointer shadow-[0_8px_20px_rgba(32,74,94,0.08)] ${
                     active
-                      ? 'border-[#3B82A6] bg-[#F4FAFD] shadow-md'
-                      : 'border-[#D7E8F0] bg-white hover:border-[#7BBBD4]'
+                      ? 'border-[#367FA0] bg-[#F4FAFD] shadow-md'
+                      : 'border-[#CFC0A3] bg-[#FFFDF8] hover:border-[#5D9EB8]'
                   }`}
                 >
+                  {/* Washi tape strip pinned on top edge */}
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute -top-2.5 left-1/2 h-4.5 w-14 -translate-x-1/2 rounded-[2px] border shadow-xs ${tapeColor}`}
+                  />
+
                   <div>
-                    <div className="flex items-start gap-2.5">
+                    <div className="flex items-start gap-3">
                       <span
-                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border"
+                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border bg-white shadow-xs"
                         style={{
                           backgroundColor: meta.softBgHex,
-                          borderColor: meta.bodyHex + '55',
+                          borderColor: meta.bodyHex + '66',
                         }}
                       >
-                        <StudentFishSvg species={student.fishSpecies} size={42} />
+                        <StudentFishSvg species={student.fishSpecies} size={40} />
                       </span>
-                      <div className="min-w-0">
-                        <div className="font-display text-sm font-bold text-[#2F3E2B] truncate">
+                      <div className="min-w-0 flex-1">
+                        <div className="font-display text-sm font-bold text-[#1F3A47] truncate">
                           {student.studentName}
                         </div>
                         <div className="text-[11px] font-semibold" style={{ color: meta.accentHex }}>
@@ -496,30 +545,33 @@ export const StudentFishPondModal: React.FC<StudentFishPondModalProps> = ({
                       </div>
                     </div>
 
-                    <div className="mt-2.5 text-[11px] font-bold text-[#35634B]">
-                      {STUDENT_PROGRAM_LABELS[student.program]?.[lang] ?? student.program}
-                      {student.currentLevel ? ` · ${student.currentLevel}` : ''}
+                    <div className="mt-3 rounded-lg border border-dashed border-[#A6CBD9] bg-[#F2F9FC] px-2.5 py-1.5">
+                      <div className="text-[11px] font-bold text-[#225C76]">
+                        {STUDENT_PROGRAM_LABELS[student.program]?.[lang] ?? student.program}
+                        {student.currentLevel ? ` · ${student.currentLevel}` : ''}
+                      </div>
+                      {student.stageName && (
+                        <p className="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-[#466E80]">
+                          {student.stageIndex && student.totalStages
+                            ? `${ex.stagePrefix} ${student.stageIndex}/${student.totalStages} · `
+                            : ''}
+                          {student.stageName}
+                        </p>
+                      )}
                     </div>
-                    {student.stageName && (
-                      <p className="mt-1 line-clamp-1 text-[11px] font-medium text-[#2E5E76]">
-                        {student.stageIndex && student.totalStages
-                          ? `${ex.stagePrefix} ${student.stageIndex}/${student.totalStages} · `
-                          : ''}
-                        {student.stageName}
-                      </p>
-                    )}
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#4C5C48]">
+
+                    <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-[#42525A]">
                       {student.kaylaNote}
                     </p>
                   </div>
 
-                  <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#E6F0F5] pt-2 text-[10.5px] font-semibold text-[#5D7A8A]">
+                  <div className="mt-3 flex items-center justify-between gap-2 border-t border-dashed border-[#D6C7AA] pt-2.5 text-[10.5px] font-semibold text-[#557280]">
                     <span className="inline-flex items-center gap-1 truncate">
-                      <Calendar className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <Calendar className="h-3 w-3 shrink-0 text-[#367FA0]" aria-hidden="true" />
                       <span className="truncate">{student.studyPeriod || 'Kayla Phonics'}</span>
                     </span>
                     {hasLinkedFb && (
-                      <span className="shrink-0 inline-flex items-center gap-1 text-[#4E7B48]">
+                      <span className="shrink-0 inline-flex items-center gap-1 rounded-sm border border-[#A6C9AE] bg-[#EFF7F1] px-1.5 py-0.5 text-[#30693F]">
                         <MailOpen className="h-3 w-3" aria-hidden="true" />
                         <span>{ex.linkedBadge}</span>
                       </span>

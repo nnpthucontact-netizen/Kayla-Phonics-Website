@@ -96,42 +96,42 @@ const SERIES_TEXT_BY_LANG: Record<string, Record<LangCode, LocalizedSeriesText>>
   },
   'series-raz-kids': {
     vi: {
-      subtitle: 'Chuẩn hóa lộ trình đọc & chơi theo từng Level (aa → H–J) · Gắn chặt cốt truyện',
+      subtitle: 'Lộ trình đọc Oxford Reading Tree (Stage 1+ → Stage 9) · Luôn trả lời câu hỏi sau khi đọc',
       description:
-        'Chương trình Read & Play đồng bộ theo bộ sách Raz-Kids từ Level aa đến H–J, kết hợp trực tiếp website Kids A-Z (Listen → Read → Quiz). Điểm cốt lõi là Play luôn dựa đúng vào cuốn sách bé vừa Read: xếp tranh, đóng vai và sáng tạo cái kết mới để nhớ từ vựng sâu.',
-      ageGroupSummary: '3 – 10 tuổi',
+        'Chương trình Read & Play đồng hành cùng bộ sách kinh điển Oxford Reading Tree (Biff, Chip, Kipper & Floppy) từ Stage 1+ đến Stage 9. Kế hoạch 1:1 cùng cô Kayla giúp bé rèn ghép âm trong ngữ cảnh, từ vựng, ngữ điệu và LUÔN trả lời câu hỏi đọc hiểu sau khi đọc xong mỗi truyện.',
+      ageGroupSummary: '3.5 – 10+ tuổi',
       categoryLabel: 'Đọc & Chơi',
       subjectLabel: 'Đọc & Nói',
     },
     en: {
-      subtitle: 'Standardized Read & Play pathway (Level aa → H–J) · Story-linked play',
+      subtitle: 'Oxford Reading Tree pathway (Stage 1+ → Stage 9) · Comprehension Q&A after every story',
       description:
-        'Read & Play follows Raz-Kids from Level aa to H–J alongside Kids A-Z (Listen → Read → Quiz). Every Play activity connects directly to the story just read: sequencing cards, role-play, and inventing new endings so vocabulary sticks naturally.',
-      ageGroupSummary: 'Ages 3–10',
+        'Read & Play follows the iconic Oxford Reading Tree series (Biff, Chip, Kipper & Floppy) from Stage 1+ to Stage 9. Kayla’s 1:1 reading plan builds phonics decoding, vocabulary, and intonation — and ALWAYS finishes every story with comprehension questions.',
+      ageGroupSummary: 'Ages 3.5–10+',
       categoryLabel: 'Read & Play',
       subjectLabel: 'Reading & Speaking',
     },
     ko: {
-      subtitle: '레벨별 Read & Play 로드맵 (aa → H–J) · 줄거리 연계 놀이 학습',
+      subtitle: 'Oxford Reading Tree 로드맵 (Stage 1+ → Stage 9) · 읽기 후 항상 질의응답',
       description:
-        'Raz-Kids Level aa~H–J와 Kids A-Z(Listen → Read → Quiz)를 연계한 프로그램입니다. 모든 Play 활동은 방금 읽은 책의 줄거리에서 직접 이어져 순서 배열, 역할극, 결말 바꾸기 놀이로 어휘를 오래 기억합니다.',
-      ageGroupSummary: '3~10세',
+        'Biff, Chip, Kipper & Floppy의 대표 원서 Oxford Reading Tree Stage 1+~9와 함께하는 과정입니다. 파닉스, 어휘, 억양을 기르며 모든 책의 끝에는 반드시 독해 질문에 답하는 연습을 진행합니다.',
+      ageGroupSummary: '3.5~10세+',
       categoryLabel: 'Read & Play',
       subjectLabel: '읽기 & 말하기',
     },
     zh: {
-      subtitle: '分级 Read & Play 路线图（aa → H–J）· 紧扣绘本故事开展游戏',
+      subtitle: '牛津阅读树 ORT 路线（Stage 1+ → Stage 9）· 读后必答理解问题',
       description:
-        '同步 Raz-Kids Level aa 至 H–J 并结合 Kids A-Z 平台（Listen → Read → Quiz）。每次 Play 互动都紧扣孩子刚读过的绘本内容：故事排序、角色扮演与改写结局，让词汇记忆更牢固。',
-      ageGroupSummary: '3–10岁',
+        '同步经典牛津阅读树（Biff、Chip、Kipper 与 Floppy）Stage 1+ 至 Stage 9。Kayla 的 1对1 阅读计划在自然拼读、词汇与语调之外，始终坚持每篇故事读后完成阅读理解问答。',
+      ageGroupSummary: '3.5–10岁+',
       categoryLabel: '阅读与游戏',
       subjectLabel: '阅读与口语',
     },
     ja: {
-      subtitle: 'レベル別 Read & Play 工程（aa → H–J）· 物語と連動したアクティビティ',
+      subtitle: 'Oxford Reading Tree 工程（Stage 1+ → Stage 9）· 読後に必ずQ&A',
       description:
-        'Raz-Kids Level aa〜H–JとKids A-Z（Listen → Read → Quiz）を連携したプログラムです。すべてのPlay活動はその回に読んだ絵本の内容に直結し、並べ替え・ロールプレイ・結末アレンジで語彙を楽しく定着させます。',
-      ageGroupSummary: '3〜10歳',
+        '定番の Oxford Reading Tree（Biff・Chip・Kipper・Floppy）Stage 1+〜9に沿ったプログラムです。フォニックス・語彙・抑揚に加え、毎回の読後に必ず内容理解の質問へ答える練習を行います。',
+      ageGroupSummary: '3.5〜10歳+',
       categoryLabel: 'Read & Play',
       subjectLabel: 'リーディング・スピーキング',
     },

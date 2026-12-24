@@ -886,9 +886,22 @@ export const TrialSchedulerGrid: React.FC<TrialSchedulerGridProps> = ({
       </div>
 
       {/* Weekly 06:00–23:00 Proportional 30-Minute Timeline (1px = 1 minute) */}
+      <div className="mt-2 flex items-center justify-end text-[10px] font-semibold text-[#5E725A] sm:hidden">
+        <span>
+          {lang === 'vi'
+            ? '← Vuốt ngang để xem đủ các ngày →'
+            : lang === 'ko'
+              ? '← 가로로 밀어 요일을 확인하세요 →'
+              : lang === 'zh'
+                ? '← 左右滑动查看完整星期 →'
+                : lang === 'ja'
+                  ? '← 横にスワイプして全曜日を表示 →'
+                  : '← Swipe sideways to view all days →'}
+        </span>
+      </div>
       <div
         ref={tableScrollRef}
-        className="mt-2.5 max-h-[460px] overflow-auto rounded-xl border border-[#7CA678]/30 bg-white"
+        className="mt-1.5 sm:mt-2.5 max-h-[460px] w-full min-w-0 max-w-full overflow-auto rounded-xl border border-[#7CA678]/30 bg-white overscroll-x-contain"
       >
         <div className="min-w-[580px]">
           {/* Sticky Header Row */}

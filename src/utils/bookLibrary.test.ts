@@ -38,7 +38,7 @@ async function startTempServer() {
   };
 }
 
-test('Default catalog includes Oxford Phonics (1-5), Great Writing (F-5) with Spark, and Raz-Kids (aa to H-J) with exact Shopee links', () => {
+test('Default catalog includes Oxford Phonics (1-5), Great Writing (F-5) with Spark, and Oxford Reading Tree (Stage 1+ to 7-9) with exact Shopee links', () => {
   const catalog = buildDefaultBookLibraryCatalog('2026-12-17T00:00:00.000Z');
   assert.equal(catalog.series.length, 3);
   assert.equal(catalog.levels.length, 18);
@@ -77,11 +77,11 @@ test('Default catalog includes Oxford Phonics (1-5), Great Writing (F-5) with Sp
     assert.equal(lvl.companion_platform_url, 'https://www.eltngl.com/now-on-spark');
   }
 
-  // Raz-Kids 7 levels use custom local flat covers + Shopee & official site links
+  // Oxford Reading Tree 7 stage groups use custom local flat covers + Shopee & Oxford Owl official site links
   for (const lvl of razLevels) {
     assert.equal(lvl.cover_image_url?.startsWith('/assets/razkids/'), true);
     assert.equal(lvl.order_set_url, 'https://s.shopee.vn/6q3C4n4o5R');
-    assert.equal(lvl.companion_platform_url, 'https://www.raz-kids.com/');
+    assert.equal(lvl.companion_platform_url, 'https://www.oxfordowl.co.uk/');
   }
 
   // Verify Oxford 1 has 8 units and Great Writing Foundations has 14 units

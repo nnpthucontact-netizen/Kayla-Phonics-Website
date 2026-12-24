@@ -55,7 +55,7 @@ interface AdminCommunityPanelProps {
 
 const PROGRAM_GROUPS = [
   'Oxford Phonics',
-  'Read & Play · Raz-Kids',
+  'Read & Play · Oxford Reading Tree',
   'Great Writing',
   'Montessori',
   'Khác',
